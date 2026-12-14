@@ -3,22 +3,26 @@
 Site personnel de Sahar Ben Abdlemlak, ingénieure Full Stack Java : **https://sahar-blk.github.io/**
 
 Le site reprend les codes d'un terminal de trading : thème sombre par défaut (mode clair disponible),
-bandeau défilant des repères clés, parcours présenté comme un blotter, compétences sous forme de watchlist
-(chaque compétence avec les expériences où elle a été utilisée) et graphique en chandeliers décoratif.
+parcours présenté comme un blotter, chiffres clés en tuiles, graphique en chandeliers décoratif,
+vert pour le poste actuel et ambre pour les distinctions.
 
 Application Angular 22 sans zone.js (zoneless), avec composants standalone, signals et syntaxe de contrôle
 `@for` / `@if`, déployée sur GitHub Pages par GitHub Actions.
 
-- Polices IBM Plex Sans, IBM Plex Sans Condensed et IBM Plex Mono, auto-hébergées via `@fontsource`
-  (licence SIL Open Font License 1.1).
+- Haut de page : portrait avec badge « en poste », blotter du parcours (chaque ligne mène au détail),
+  chiffres clés animés (directive `appCountUp`), graphique en chandeliers rejoué au chargement.
+- Animations : entrée du haut de page en cascade, lignes du blotter qui arrivent une à une, apparition des
+  sections au défilement (directive `appReveal`), frise d'expérience dont les points apparaissent,
+  barre de progression de lecture, navigation qui suit la section affichée, cartes qui se soulèvent au survol.
+  Toutes respectent la préférence système « réduire les animations ».
 - Projets : LiquidityFX (smartTrade) avec ses captures d'écran, sélecteur de capture et visionneuse plein écran
   (`<dialog>` : clavier, glissement au doigt, retour du focus à la fermeture) ; les autres projets sont illustrés
-  par des schémas en CSS (cycle de vie, tableau de tickets, espaces par rôle), et le projet de fin d'études
-  est signalé comme confidentiel.
-- Accessibilité : navigation au clavier, lien d'évitement, tableaux décrits pour les lecteurs d'écran,
-  préférence « réduire les animations » respectée (bandeau immobile, contenu affiché immédiatement).
+  par des schémas en CSS, et le projet de fin d'études est signalé comme confidentiel.
+- Compétences en cartes avec icônes, compétences clés mises en avant.
+- Polices IBM Plex Sans, IBM Plex Sans Condensed et IBM Plex Mono, auto-hébergées via `@fontsource`
+  (licence SIL Open Font License 1.1).
 - SEO : balises Open Graph / Twitter avec image de partage, données structurées JSON-LD (`Person`).
-- Test de fumée dans la CI : le build est chargé dans Chrome avant chaque déploiement (30 vérifications).
+- Test de fumée dans la CI : le build est chargé dans Chrome avant chaque déploiement (34 vérifications).
 
 ## Lancer le site en local
 
@@ -33,16 +37,18 @@ npm run test:smoke # test de fumée du build dans Chrome (Chrome installé, ou C
 
 ## Mettre le contenu à jour
 
-Tout le texte du site est dans un seul fichier : `src/app/data/profile.ts` (profil, bandeau défilant,
+Tout le texte du site est dans un seul fichier : `src/app/data/profile.ts` (profil, chiffres clés,
 expériences, projets, compétences, formation, langues).
 
-- **Compétences** : chaque ligne de la watchlist liste dans `usedAt` les expériences où la compétence a été
-  utilisée ; les autres compétences vont dans `otherSkills`.
+- **Chiffres clés** (`stats`) : `count` anime le nombre jusqu'à sa valeur ; sans `count`, le texte s'affiche tel quel.
+- **Compétences** (`skills`) : un groupe par carte, avec son icône (voir `src/app/icons.ts`) ;
+  le premier groupe est mis en avant sur toute la largeur.
 - **Projets** : avec des captures (`images`, en WebP de 1600 et 720 px de large dans `public/images/projects/`)
   ou avec un schéma (`cover`) ; `featured: true` met la carte sur toute la largeur, `confidential: true`
   affiche la mention « Confidentiel ».
+- **Photo** : `public/images/sahar-ben-abdlemlak-640.webp` et `-320.webp` (format 4:5).
 - **CV** : remplacer `public/CV_Sahar_Ben_Abdlemlak.pdf` par le nouveau PDF, sous le même nom.
-- **Image de partage** (aperçu sur LinkedIn) : après un changement de titre ou de parcours,
+- **Image de partage** (aperçu sur LinkedIn) : après un changement de photo, de titre ou de poste,
   `npm run og-image` régénère `public/images/og-image.png`.
 
 ## Déployer sur GitHub Pages
@@ -51,31 +57,32 @@ Le workflow `.github/workflows/deploy.yml` compile le site, le teste dans Chrome
 sur `main`. Si le test échoue, rien n'est publié : le site en ligne reste sur la version précédente.
 
 Réglage à faire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
-Si le premier lancement a échoué parce que Pages n'était pas encore activé, relancer le workflow depuis
-**Actions → Déploiement sur GitHub Pages → Run workflow**.
 
 ## Structure
 
 ```
 src/
-  index.html             métadonnées SEO, thème appliqué avant l'affichage
-  styles.css             styles (thèmes sombre et clair, responsive, impression)
-  main.ts                démarrage de l'application
+  index.html               métadonnées SEO, thème appliqué avant l'affichage
+  styles.css               styles (thèmes sombre et clair, responsive, impression)
+  main.ts                  démarrage de l'application
   app/
-    app.config.ts        configuration (détection de changements zoneless)
-    app.ts, app.html     page : en-tête, bandeau, blotter, sections
-    chart.ts             graphique en chandeliers décoratif (graine fixe, aucune donnée réelle)
-    project-card.*       carte d'un projet : captures ou schéma
-    project-viewer.*     visionneuse plein écran des captures
-    data/profile.ts      contenu du portfolio
-    theme.service.ts     thème sombre / clair
-    icon.ts, icons.ts    icônes SVG
+    app.config.ts          configuration (détection de changements zoneless)
+    app.ts, app.html       page : en-tête, haut de page, sections
+    chart.ts               graphique en chandeliers décoratif (graine fixe, aucune donnée réelle)
+    project-card.*         carte d'un projet : captures ou schéma
+    project-viewer.*       visionneuse plein écran des captures
+    reveal.directive.ts    apparition au défilement
+    count-up.directive.ts  compteurs animés
+    motion.ts              préférence « réduire les animations »
+    data/profile.ts        contenu du portfolio
+    theme.service.ts       thème sombre / clair
+    icon.ts, icons.ts      icônes SVG
 public/
   CV_Sahar_Ben_Abdlemlak.pdf
   favicon.svg
-  images/og-image.png    image de partage (générée par scripts/og-image.mjs)
-  images/projects/       captures d'écran des projets (WebP)
+  images/                  photo (WebP), image de partage Open Graph
+  images/projects/         captures d'écran des projets (WebP)
 scripts/
-  smoke-test.mjs         test de fumée (Playwright + Chrome)
-  og-image.mjs           génération de l'image de partage
+  smoke-test.mjs           test de fumée (Playwright + Chrome)
+  og-image.mjs             génération de l'image de partage
 ```

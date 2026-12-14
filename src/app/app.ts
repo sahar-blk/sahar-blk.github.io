@@ -1,9 +1,11 @@
 import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { makeChart } from './chart';
+import { CountUpDirective } from './count-up.directive';
 import { PROFILE, type Status } from './data/profile';
 import { IconComponent } from './icon';
 import { ProjectCardComponent } from './project-card';
 import { ProjectViewerComponent } from './project-viewer';
+import { RevealDirective } from './reveal.directive';
 import { ThemeService } from './theme.service';
 
 interface NavItem {
@@ -14,8 +16,7 @@ interface NavItem {
 /** Ligne du blotter « Parcours » du haut de page. */
 interface BlotterRow {
   href: string;
-  from: string;
-  to: string;
+  period: string;
   title: string;
   detail: string;
   status: Status;
@@ -27,26 +28,13 @@ const STATUS_LABELS: Record<Status, string> = { live: 'En poste', done: 'Termin�
 /** Intitulés courts des postes, pour le blotter. */
 const SHORT_ROLES: Record<string, string> = {
   'exp-smarttrade': 'Ingénieure Full Stack Java',
-  'exp-value': 'Stage de fin d’études',
-  'exp-omnilink': 'Stage d’été',
+  'exp-value': 'Stage de fin d’études, plateforme d’engagement client',
+  'exp-omnilink': 'Stage d’été, gestion des tickets',
 };
-
-/** Colonnes de la watchlist des compétences. */
-const COLUMN_LABELS: Record<string, string> = {
-  'exp-smarttrade': 'smartTrade',
-  'exp-value': 'Value (PFE)',
-  'exp-omnilink': 'OMNILINK',
-};
-
-/** « 08.2025 – auj. » → début et fin, affichés sur deux lignes dans le blotter. */
-function splitPeriod(period: string): { from: string; to: string } {
-  const [from, to = ''] = period.split(/\s*–\s*/);
-  return { from, to };
-}
 
 @Component({
   selector: 'app-root',
-  imports: [IconComponent, ProjectCardComponent, ProjectViewerComponent],
+  imports: [IconComponent, RevealDirective, CountUpDirective, ProjectCardComponent, ProjectViewerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(document:keydown.escape)': 'closeMenu()' },
@@ -72,10 +60,13 @@ export class App {
     { id: 'contact', label: 'Contact' },
   ];
 
+  /** Entreprise du poste actuel, pour le badge du portrait. */
+  protected readonly currentCompany = PROFILE.experiences.find((exp) => exp.status === 'live')?.company ?? '';
+
   protected readonly blotter: BlotterRow[] = [
     ...PROFILE.experiences.map((exp) => ({
       href: `#${exp.id}`,
-      ...splitPeriod(exp.periodShort),
+      period: exp.periodShort,
       title: exp.company,
       detail: SHORT_ROLES[exp.id] ?? exp.role,
       status: exp.status,
@@ -85,20 +76,13 @@ export class App {
       .filter((edu) => edu.honor)
       .map((edu) => ({
         href: `#${edu.id}`,
-        ...splitPeriod(edu.period),
+        period: edu.period,
         title: 'ENICarthage',
-        detail: 'Ingénieure en génie informatique',
+        detail: 'Diplôme d’ingénieur en génie informatique',
         status: 'honor' as const,
         statusLabel: edu.honor ?? STATUS_LABELS.honor,
       })),
   ];
-
-  protected readonly columns = PROFILE.experiences.map((exp) => ({
-    id: exp.id,
-    label: COLUMN_LABELS[exp.id] ?? exp.company,
-    company: exp.company,
-    detail: `${SHORT_ROLES[exp.id] ?? exp.role}, ${exp.period}`,
-  }));
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -131,10 +115,6 @@ export class App {
         headerSpy.disconnect();
       });
     });
-  }
-
-  protected usedAt(names: string[], id: string): boolean {
-    return names.includes(id);
   }
 
   protected toggleTheme(event: Event): void {

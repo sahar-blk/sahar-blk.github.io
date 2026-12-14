@@ -1,5 +1,6 @@
 <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
 <a class="skip-link" href="#experience">Aller au contenu</a>
+<div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="site-header" [class.menu-open]="menuOpen()" [class.scrolled]="scrolled()">
   <nav class="nav container" aria-label="Navigation principale">
@@ -48,31 +49,9 @@
   </nav>
 </header>
 
-<div class="ticker" role="region" aria-label="Repères">
-  <div class="ticker-track">
-    @for (copy of [0, 1]; track copy) {
-      <ul class="ticker-list" [attr.aria-hidden]="copy === 1 ? 'true' : null">
-        @for (item of data.ticker; track item.symbol) {
-          <li>
-            <span class="ticker-symbol">{{ item.symbol }}</span>
-            <span class="ticker-value" [class.up]="item.trend === 'up'" [class.live]="item.trend === 'live'">
-              @if (item.trend === 'live') {
-                <span class="live-dot" aria-hidden="true"></span>
-              } @else if (item.trend === 'up') {
-                <span class="tick-up" aria-hidden="true">▲</span>
-              }
-              {{ item.value }}
-            </span>
-          </li>
-        }
-      </ul>
-    }
-  </div>
-</div>
-
 <main id="top">
   <section id="accueil" class="hero" aria-labelledby="hero-title">
-
+    <div class="hero-grid-lines" aria-hidden="true"></div>
     <div class="container hero-layout">
       <div class="hero-text">
         <p class="hero-place enter" style="--i: 0">
@@ -102,32 +81,49 @@
         </div>
       </div>
 
-      <div class="blotter panel enter" style="--i: 3" role="region" aria-labelledby="blotter-title">
+      <figure class="portrait enter" style="--i: 2">
+        <div class="portrait-frame">
+          <img
+            [src]="data.photo"
+            [attr.srcset]="data.photoSmall + ' 320w, ' + data.photo + ' 640w'"
+            sizes="(max-width: 900px) 180px, 340px"
+            width="640"
+            height="800"
+            fetchpriority="high"
+            [alt]="'Portrait de ' + data.name"
+          />
+        </div>
+        <figcaption class="portrait-badge">
+          <span class="live-dot" aria-hidden="true"></span>
+          En poste chez {{ currentCompany }}
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="container dashboard">
+      <div class="blotter panel enter" style="--i: 5" role="region" aria-labelledby="blotter-title">
         <div class="panel-bar">
           <h2 id="blotter-title" class="panel-title">Parcours</h2>
-          <span class="panel-meta">
-            <span class="live-dot" aria-hidden="true"></span>
-            En poste chez {{ columns[0].label }}
-          </span>
+          <span class="panel-meta">Cliquer sur une ligne pour le détail</span>
         </div>
         <table class="blotter-table">
           <thead>
             <tr>
               <th scope="col">Période</th>
-              <th scope="col">Poste</th>
+              <th scope="col">Entreprise</th>
+              <th scope="col" class="col-role">Poste</th>
               <th scope="col">Statut</th>
             </tr>
           </thead>
           <tbody>
             @for (row of blotter; track row.href; let i = $index) {
               <tr [style.--row]="i">
-                <td class="num"><span class="from">{{ row.from }}</span><span class="to">{{ row.to }}</span></td>
+                <td class="num">{{ row.period }}</td>
                 <td>
-                  <a class="row-link" [href]="row.href">
-                    <strong>{{ row.title }}</strong>
-                    <span>{{ row.detail }}</span>
-                  </a>
+                  <a class="row-link" [href]="row.href">{{ row.title }}</a>
+                  <span class="row-detail-inline">{{ row.detail }}</span>
                 </td>
+                <td class="col-role">{{ row.detail }}</td>
                 <td>
                   <span [class]="'status status-' + row.status">
                     @switch (row.status) {
@@ -149,7 +145,18 @@
           </tbody>
         </table>
       </div>
+
+      <ul class="stats">
+        @for (stat of data.stats; track stat.title; let i = $index) {
+          <li class="stat enter" [style.--i]="6 + i">
+            <span class="stat-title">{{ stat.title }}</span>
+            <strong [appCountUp]="stat.count" [countUpText]="stat.value" #counter="countUp">{{ counter.display() }}</strong>
+            <span class="stat-label">{{ stat.label }}</span>
+          </li>
+        }
+      </ul>
     </div>
+
     <svg
       class="hero-chart"
       [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height"
@@ -176,50 +183,51 @@
 
   <section id="experience" class="section" aria-labelledby="experience-title">
     <div class="container">
-      <h2 id="experience-title" class="section-title">Expérience</h2>
-      <ol class="ledger">
+      <h2 id="experience-title" class="section-title" appReveal>Expérience</h2>
+      <ol class="timeline">
         @for (exp of data.experiences; track exp.id) {
-          <li class="ledger-row" [id]="exp.id">
-            <div class="ledger-meta">
-              <p class="num period">{{ exp.period }}</p>
-              <p class="place">{{ exp.location }}</p>
-              <span [class]="'status status-' + exp.status">
-                @if (exp.status === 'live') {
-                  <span class="live-dot" aria-hidden="true"></span>
-                  En poste
-                } @else {
-                  <app-icon name="check" />
-                  Terminé
+          <li class="card exp" [class.live]="exp.status === 'live'" [id]="exp.id" appReveal>
+            <div class="exp-head">
+              <div>
+                <h3>{{ exp.company }}</h3>
+                @if (exp.client) {
+                  <p class="client">Pour la {{ exp.client }}</p>
                 }
-              </span>
+              </div>
+              <div class="exp-when">
+                <span [class]="'status status-' + exp.status">
+                  @if (exp.status === 'live') {
+                    <span class="live-dot" aria-hidden="true"></span>
+                    En poste
+                  } @else {
+                    <app-icon name="check" />
+                    Terminé
+                  }
+                </span>
+                <p class="num period">{{ exp.period }}</p>
+              </div>
             </div>
-            <div class="ledger-body">
-              <h3>{{ exp.company }}</h3>
-              @if (exp.client) {
-                <p class="client">Pour la {{ exp.client }}</p>
+            <p class="role">{{ exp.role }}</p>
+            <p class="context">{{ exp.context }}</p>
+            <dl class="highlights">
+              @for (item of exp.highlights; track item.title) {
+                <div>
+                  <dt>{{ item.title }}</dt>
+                  <dd>{{ item.text }}</dd>
+                </div>
               }
-              <p class="role">{{ exp.role }}</p>
-              <p class="context">{{ exp.context }}</p>
-              <dl class="highlights">
-                @for (item of exp.highlights; track item.title) {
-                  <div>
-                    <dt>{{ item.title }}</dt>
-                    <dd>{{ item.text }}</dd>
-                  </div>
-                }
-              </dl>
-              <ul class="tags" aria-label="Technologies utilisées">
-                @for (tech of exp.technologies; track tech) {
-                  <li>{{ tech }}</li>
-                }
-              </ul>
-              @if (exp.codeUrl) {
-                <a class="code-link" [href]="exp.codeUrl" target="_blank" rel="noopener">
-                  <app-icon name="code" />
-                  Code source sur GitHub
-                </a>
+            </dl>
+            <ul class="chips" aria-label="Technologies utilisées">
+              @for (tech of exp.technologies; track tech) {
+                <li>{{ tech }}</li>
               }
-            </div>
+            </ul>
+            @if (exp.codeUrl) {
+              <a class="code-link" [href]="exp.codeUrl" target="_blank" rel="noopener">
+                <app-icon name="code" />
+                Code source sur GitHub
+              </a>
+            }
           </li>
         }
       </ol>
@@ -228,13 +236,18 @@
 
   <section id="projets" class="section alt" aria-labelledby="projets-title">
     <div class="container">
-      <h2 id="projets-title" class="section-title">Projets</h2>
-      <p class="section-intro">
+      <h2 id="projets-title" class="section-title" appReveal>Projets</h2>
+      <p class="section-intro" [appReveal]="80">
         Les projets de mes expériences, et deux projets dont le code est sur GitHub.
       </p>
       <div class="project-grid">
-        @for (project of data.projects; track project.name) {
-          <app-project-card [project]="project" (zoom)="viewer.open(project, $event)" />
+        @for (project of data.projects; track project.name; let i = $index) {
+          <app-project-card
+            class="lift"
+            [project]="project"
+            [appReveal]="(project.featured ? 0 : i - 1) * 90"
+            (zoom)="viewer.open(project, $event)"
+          />
         }
       </div>
     </div>
@@ -242,75 +255,33 @@
 
   <section id="competences" class="section" aria-labelledby="competences-title">
     <div class="container">
-      <h2 id="competences-title" class="section-title">Compétences</h2>
-      <p class="section-intro">Chaque compétence, avec les expériences où je l’ai utilisée.</p>
-      <div class="skills-layout">
-      <div class="panel watchlist">
-        <table>
-          <caption class="sr-only">
-            Compétences techniques et expériences où elles ont été utilisées
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Compétence</th>
-              @for (column of columns; track column.id) {
-                <th scope="col">
-                  <a [href]="'#' + column.id" [attr.title]="column.company">{{ column.label }}</a>
-                </th>
+      <h2 id="competences-title" class="section-title" appReveal>Compétences techniques</h2>
+      <div class="skills-grid">
+        @for (group of data.skills; track group.category; let i = $index; let first = $first) {
+          <div class="card skill lift" [class.featured]="first" [appReveal]="first ? 0 : ((i - 1) % 3) * 80">
+            <div class="card-head">
+              <span class="card-icon"><app-icon [name]="group.icon" /></span>
+              <h3>{{ group.category }}</h3>
+            </div>
+            <ul class="chips">
+              @for (skill of group.items; track skill) {
+                <li>{{ skill }}</li>
               }
-            </tr>
-          </thead>
-          @for (group of data.skills; track group.category) {
-            <tbody>
-              <tr class="group-row">
-                <th scope="colgroup" [attr.colspan]="columns.length + 1">{{ group.category }}</th>
-              </tr>
-              @for (row of group.rows; track row.name) {
-                <tr>
-                  <th scope="row">{{ row.name }}</th>
-                  @for (column of columns; track column.id) {
-                    <td>
-                      @if (usedAt(row.usedAt, column.id)) {
-                        <span class="hit"><span class="sr-only">Oui</span></span>
-                      } @else {
-                        <span class="miss"><span class="sr-only">Non</span></span>
-                      }
-                    </td>
-                  }
-                </tr>
-              }
-            </tbody>
-          }
-        </table>
-      </div>
-        <aside class="skills-aside">
-          <h3 class="aside-title">Expériences</h3>
-          <dl class="legend">
-            @for (column of columns; track column.id) {
-              <div>
-                <dt><a [href]="'#' + column.id">{{ column.label }}</a></dt>
-                <dd>{{ column.detail }}</dd>
-              </div>
-            }
-          </dl>
-          <h3 class="aside-title">Également</h3>
-          <ul class="tags">
-            @for (skill of data.otherSkills; track skill) {
-              <li>{{ skill }}</li>
-            }
-          </ul>
-        </aside>
+            </ul>
+          </div>
+        }
       </div>
     </div>
   </section>
 
   <section id="formation" class="section alt" aria-labelledby="formation-title">
-    <div class="container formation-layout">
-      <div>
-        <h2 id="formation-title" class="section-title">Formation</h2>
-        <ol class="edu-list">
-          @for (edu of data.education; track edu.id) {
-            <li [id]="edu.id">
+    <div class="container">
+      <h2 id="formation-title" class="section-title" appReveal>Formation et langues</h2>
+      <div class="edu-grid">
+        @for (edu of data.education; track edu.id; let i = $index) {
+          <article class="card edu lift" [id]="edu.id" [appReveal]="i * 90">
+            <span class="card-icon"><app-icon name="cap" /></span>
+            <div>
               <p class="num period">{{ edu.period }}</p>
               <h3>{{ edu.degree }}</h3>
               <p class="school">{{ edu.school }}</p>
@@ -320,61 +291,61 @@
                   {{ edu.honor }}
                 </p>
               }
-            </li>
-          }
-        </ol>
-      </div>
-      <div>
-        <h2 class="section-title">Langues</h2>
-        <ul class="lang-list">
-          @for (language of data.languages; track language.name) {
-            <li>
-              <span class="lang-name">{{ language.name }}</span>
-              <span class="lang-level">{{ language.level }}</span>
-              @if (language.detail) {
-                <span class="num lang-detail">{{ language.detail }}</span>
+            </div>
+          </article>
+        }
+        <article class="card edu lift" [appReveal]="180">
+          <span class="card-icon"><app-icon name="globe" /></span>
+          <div>
+            <h3 class="langs-title">Langues</h3>
+            <ul class="lang-list">
+              @for (language of data.languages; track language.name) {
+                <li>
+                  <span class="lang-name">{{ language.name }}</span>
+                  <span class="lang-level">
+                    {{ language.level }}
+                    @if (language.detail) {
+                      <span class="num lang-detail">{{ language.detail }}</span>
+                    }
+                  </span>
+                </li>
               }
-            </li>
-          }
-        </ul>
+            </ul>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
   <section id="contact" class="section" aria-labelledby="contact-title">
     <div class="container">
-      <div class="contact-panel panel">
+      <div class="contact-card" appReveal>
         <div class="contact-text">
           <h2 id="contact-title" class="section-title">Contact</h2>
-          <p>Le plus simple est de m’écrire par e-mail. Je suis aussi sur LinkedIn.</p>
-          <a class="btn btn-primary" [href]="'mailto:' + data.email">
+          <p>Le plus simple est de m’écrire par e-mail. Je suis aussi joignable sur LinkedIn.</p>
+          <p class="contact-place">
+            <app-icon name="pin" />
+            {{ data.location }}
+          </p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn btn-light" [href]="'mailto:' + data.email">
             <app-icon name="mail" />
-            M’écrire
+            {{ data.email }}
+          </a>
+          <a class="btn btn-outline-light" [href]="data.linkedin" target="_blank" rel="noopener">
+            LinkedIn
+            <app-icon name="external" />
+          </a>
+          <a class="btn btn-outline-light" [href]="data.github" target="_blank" rel="noopener">
+            GitHub
+            <app-icon name="external" />
+          </a>
+          <a class="btn btn-outline-light" [href]="data.cvFile" download>
+            <app-icon name="download" />
+            Télécharger le CV (PDF)
           </a>
         </div>
-        <dl class="contact-list">
-          <div>
-            <dt>E-mail</dt>
-            <dd><a [href]="'mailto:' + data.email">{{ data.email }}</a></dd>
-          </div>
-          <div>
-            <dt>LinkedIn</dt>
-            <dd><a [href]="data.linkedin" target="_blank" rel="noopener">{{ data.name }}</a></dd>
-          </div>
-          <div>
-            <dt>GitHub</dt>
-            <dd><a [href]="data.github" target="_blank" rel="noopener">{{ data.githubLabel }}</a></dd>
-          </div>
-          <div>
-            <dt>CV</dt>
-            <dd>
-              <a [href]="data.cvFile" download>
-                <app-icon name="download" />
-                Télécharger le PDF
-              </a>
-            </dd>
-          </div>
-        </dl>
       </div>
     </div>
   </section>

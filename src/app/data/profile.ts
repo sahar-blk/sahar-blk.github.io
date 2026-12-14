@@ -3,6 +3,8 @@
  * Pour mettre le site à jour, il suffit de modifier ce fichier.
  */
 
+import type { IconName } from '../icons';
+
 /** État d'une ligne du parcours : poste actuel, expérience terminée ou diplôme. */
 export type Status = 'live' | 'done' | 'honor';
 
@@ -27,6 +29,14 @@ export interface Experience {
   highlights: Highlight[];
   technologies: string[];
   codeUrl?: string;
+}
+
+/** Chiffre clé du haut de page ; `count` anime le nombre jusqu'à sa valeur. */
+export interface Stat {
+  title: string;
+  value: string;
+  label: string;
+  count?: number;
 }
 
 /** Capture d'écran d'un projet : grande image (aussi affichée dans la visionneuse) et variante de 720 px. */
@@ -59,16 +69,11 @@ export interface PortfolioProject {
   codeUrl?: string;
 }
 
-/** Ligne de la watchlist des compétences : où chaque compétence a été utilisée. */
-export interface SkillRow {
-  name: string;
-  /** Identifiants des expériences (voir `experiences`) où la compétence a été utilisée. */
-  usedAt: string[];
-}
-
+/** Groupe de compétences ; le premier groupe (compétences clés) est mis en avant sur toute la largeur. */
 export interface SkillGroup {
   category: string;
-  rows: SkillRow[];
+  icon: IconName;
+  items: string[];
 }
 
 export interface Education {
@@ -85,12 +90,6 @@ export interface Language {
   detail?: string;
 }
 
-export interface TickerItem {
-  symbol: string;
-  value: string;
-  trend?: 'live' | 'up';
-}
-
 export interface Profile {
   name: string;
   title: string;
@@ -100,12 +99,13 @@ export interface Profile {
   github: string;
   githubLabel: string;
   cvFile: string;
+  photo: string;
+  photoSmall: string;
   summary: string;
-  ticker: TickerItem[];
+  stats: Stat[];
   experiences: Experience[];
   projects: PortfolioProject[];
   skills: SkillGroup[];
-  otherSkills: string[];
   education: Education[];
   languages: Language[];
 }
@@ -120,18 +120,14 @@ export const PROFILE: Profile = {
   githubLabel: 'github.com/sahar-blk',
   /** CV en PDF : déposé à la racine du dépôt, copié sous ce nom au moment du déploiement (voir README). */
   cvFile: 'CV_Sahar_Ben_Abdlemlak.pdf',
+  photo: 'images/sahar-ben-abdlemlak-640.webp',
+  photoSmall: 'images/sahar-ben-abdlemlak-320.webp',
   summary:
     'Diplômée de l’ENICarthage avec la mention excellente, je développe et maintiens depuis août 2025 une plateforme de trading SaaS à haute disponibilité chez smartTrade Technologies, utilisée par des institutions financières internationales. Mon projet de fin d’études, une plateforme d’engagement client, est intégré à MyBIAT, l’application bancaire de la BIAT.',
-  ticker: [
-    { symbol: 'smartTrade', value: 'En poste', trend: 'live' },
-    { symbol: 'Trading SaaS', value: 'Haute disponibilité' },
-    { symbol: 'Tests', value: '80 %+ de couverture', trend: 'up' },
-    { symbol: 'Kafka', value: 'Événementiel' },
-    { symbol: 'Elasticsearch', value: 'Trading Blotter' },
-    { symbol: 'MyBIAT', value: 'Projet de fin d’études' },
-    { symbol: 'Temenos T24', value: 'Core banking' },
-    { symbol: 'ENICarthage', value: 'Mention excellente' },
-    { symbol: 'TOEIC', value: '860/990', trend: 'up' },
+  stats: [
+    { title: 'Expérience', value: 'Plus d’un an', label: 'sur une plateforme de trading SaaS' },
+    { title: 'Tests', value: '80 %+', count: 80, label: 'de couverture sur mon périmètre, en TDD' },
+    { title: 'Anglais', value: '860/990', count: 860, label: 'au TOEIC, niveau professionnel' },
   ],
   experiences: [
     {
@@ -303,56 +299,25 @@ export const PROFILE: Profile = {
   ],
   skills: [
     {
-      category: 'Back-end',
-      rows: [
-        { name: 'Java', usedAt: ['exp-smarttrade', 'exp-value', 'exp-omnilink'] },
-        { name: 'Spring Boot', usedAt: ['exp-smarttrade', 'exp-value', 'exp-omnilink'] },
-        { name: 'API REST, microservices', usedAt: ['exp-value'] },
-        { name: 'Apache Kafka', usedAt: ['exp-smarttrade'] },
-        { name: 'ActiveMQ', usedAt: ['exp-value'] },
-        { name: 'Keycloak, JWT', usedAt: ['exp-value'] },
-      ],
+      category: 'Compétences clés',
+      icon: 'star',
+      items: ['Java', 'Spring Boot', 'API REST', 'Microservices', 'Apache Kafka', 'Angular', 'React', 'TypeScript'],
     },
+    { category: 'Back-end et sécurité', icon: 'server', items: ['Spring Security', 'Keycloak', 'JWT', 'ActiveMQ'] },
+    { category: 'Front-end', icon: 'layout', items: ['PonySDK', 'GWT', 'Material UI', 'HTML5 / CSS'] },
+    { category: 'Données', icon: 'database', items: ['Elasticsearch', 'MySQL', 'MSSQL', 'SQL'] },
     {
-      category: 'Front-end',
-      rows: [
-        { name: 'Angular', usedAt: ['exp-value'] },
-        { name: 'React, Material UI', usedAt: ['exp-omnilink'] },
-        { name: 'TypeScript', usedAt: ['exp-value', 'exp-omnilink'] },
-        { name: 'PonySDK, GWT', usedAt: ['exp-smarttrade'] },
-      ],
+      category: 'Tests et qualité',
+      icon: 'shield',
+      items: ['TDD', 'JUnit 5', 'Mockito', 'Selenium', 'TAF', 'Scenario Runner (XML)'],
     },
+    { category: 'Banque et trading', icon: 'bank', items: ['LiquidityFX', 'Temenos T24', 'Backbase'] },
     {
-      category: 'Données',
-      rows: [
-        { name: 'Elasticsearch', usedAt: ['exp-smarttrade'] },
-        { name: 'MySQL', usedAt: ['exp-smarttrade', 'exp-omnilink'] },
-        { name: 'MSSQL', usedAt: ['exp-value'] },
-      ],
-    },
-    {
-      category: 'Banque',
-      rows: [
-        { name: 'Temenos T24', usedAt: ['exp-value'] },
-        { name: 'Backbase', usedAt: ['exp-value'] },
-      ],
-    },
-    {
-      category: 'Cloud et DevOps',
-      rows: [{ name: 'Docker, Kubernetes, OpenShift', usedAt: ['exp-value'] }],
-    },
-    {
-      category: 'Qualité et méthodes',
-      rows: [
-        { name: 'TDD', usedAt: ['exp-smarttrade'] },
-        { name: 'JUnit 5, Mockito', usedAt: ['exp-smarttrade'] },
-        { name: 'Selenium, TAF', usedAt: ['exp-smarttrade'] },
-        { name: 'Scenario Runner (XML)', usedAt: ['exp-smarttrade'] },
-        { name: 'Agile Scrum', usedAt: ['exp-smarttrade'] },
-      ],
+      category: 'DevOps et méthodes',
+      icon: 'cycle',
+      items: ['Docker', 'Kubernetes', 'OpenShift', 'CI/CD', 'Git / GitLab', 'Linux', 'Agile Scrum', 'Développement assisté par IA (Claude)'],
     },
   ],
-  otherSkills: ['SQL', 'Spring Security', 'HTML5 / CSS', 'Git / GitLab', 'CI/CD', 'Linux', 'Développement assisté par IA (Claude)'],
   education: [
     {
       id: 'edu-enicarthage',

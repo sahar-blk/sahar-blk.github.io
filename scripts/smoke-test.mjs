@@ -29,6 +29,9 @@ const SECTIONS = ['accueil', 'experience', 'projets', 'competences', 'formation'
 const EXPECTED_BLOTTER = ['En poste', 'Terminé', 'Terminé', 'Mention excellente'];
 const EXPECTED_PROJECTS = 4;
 const FONTS = ['IBM Plex Sans', 'IBM Plex Sans Condensed', 'IBM Plex Mono'];
+// Valeurs finales attendues des chiffres clés (voir src/app/data/profile.ts).
+const EXPECTED_STATS = ['Plus d’un an', '80 %+', '860/990'];
+const EXPECTED_SKILL_GROUPS = 7;
 
 // Le site est servi sous le même chemin de base que le build (ex. « / » ou « /nom-du-depot/ »).
 const BASE_PATH = (await readFile(join(ROOT, 'index.html'), 'utf8')).match(/<base href="([^"]*)"/)?.[1] ?? '/';
@@ -68,6 +71,18 @@ function watch(page, label) {
     if (response.status() >= 400) problems.push(`[${label}] HTTP ${response.status()} : ${response.url()}`);
   });
 }
+
+async function scrollThrough(page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y <= height; y += 400) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    await wait(page, 80);
+  }
+  await wait(page, 1200);
+}
+
+const readStats = (page) =>
+  page.$$eval('.stats strong', (elements) => elements.map((element) => element.textContent.replace(/\s+/g, ' ').trim()));
 
 const readBlotter = (page) =>
   page.$$eval('.blotter-table tbody tr', (rows) =>
@@ -116,12 +131,16 @@ try {
   }));
   check('Graphique en chandeliers affiché', chart.count > 40 && chart.up > 0 && chart.opacity === '1', JSON.stringify(chart));
 
-  const ticker = await page.evaluate(() => ({
-    items: document.querySelectorAll('.ticker-list:not([aria-hidden]) li').length,
-    copies: document.querySelectorAll('.ticker-list[aria-hidden="true"]').length,
-    moving: getComputedStyle(document.querySelector('.ticker-track')).animationName,
-  }));
-  check('Bandeau défilant', ticker.items >= 5 && ticker.copies === 1 && ticker.moving === 'ticker', JSON.stringify(ticker));
+  const portrait = await page.$eval('.portrait img', (img) => ({ loaded: img.complete && img.naturalWidth > 0, width: img.naturalWidth }));
+  const badge = await page.$eval('.portrait-badge', (element) => element.textContent.replace(/\s+/g, ' ').trim());
+  check('Portrait chargé, badge « en poste »', portrait.loaded && badge === 'En poste chez smartTrade Technologies', `${portrait.width} px, ${badge}`);
+  check('Pas de bandeau défilant sous l’en-tête', (await page.$$('.ticker')).length === 0);
+
+  // Les compteurs démarrent quand les chiffres clés entrent dans la fenêtre.
+  await page.evaluate(() => document.querySelector('.stats')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await wait(page, 2200);
+  const stats = await readStats(page);
+  check('Chiffres clés arrivés à leur valeur finale', JSON.stringify(stats) === JSON.stringify(EXPECTED_STATS), stats.join(' | '));
 
   await page.click('.blotter-table tbody tr:nth-child(2) .row-link');
   await wait(page, 900);
@@ -131,8 +150,19 @@ try {
   }));
   check('Blotter : lien vers l’expérience', jumped.hash === '#exp-value' && jumped.top >= 0 && jumped.top < 200, JSON.stringify(jumped));
 
-  const ledger = await page.$$eval('.ledger-row', (rows) => rows.map((row) => row.id));
-  check('Expériences', ledger.length === 3 && ledger[0] === 'exp-smarttrade', ledger.join(', '));
+  const revealCount = await page.$$eval('.reveal', (elements) => elements.length);
+  await scrollThrough(page);
+  const stillHidden = await page.$$eval('.reveal:not(.is-visible)', (elements) => elements.length);
+  check('Apparition au défilement', revealCount > 10 && stillHidden === 0, `${revealCount} éléments animés, ${stillHidden} encore masqués`);
+  const contactOpacity = await page.$eval('.contact-card', (element) => getComputedStyle(element).opacity);
+  check('Fin des animations (opacité 1)', contactOpacity === '1', contactOpacity);
+
+  const timeline = await page.$$eval('.timeline > li.exp', (items) => items.map((item) => ({ id: item.id, live: item.classList.contains('live') })));
+  check(
+    'Expériences sur la frise',
+    timeline.length === 3 && timeline[0].id === 'exp-smarttrade' && timeline[0].live && !timeline[1].live,
+    timeline.map((item) => item.id).join(', '),
+  );
 
   // ---------- Projets ----------
   await page.evaluate(() => document.querySelector('app-project-card.featured')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
@@ -206,12 +236,20 @@ try {
   }));
   check('Visionneuse : fermeture avec Échap et retour du focus', !afterClose.open && afterClose.focusOnCard && !afterClose.locked, JSON.stringify(afterClose));
 
-  const watchlist = await page.evaluate(() => ({
-    columns: document.querySelectorAll('.watchlist thead th').length,
-    rows: document.querySelectorAll('.watchlist tbody tr:not(.group-row)').length,
-    hits: document.querySelectorAll('.watchlist .hit').length,
-  }));
-  check('Watchlist des compétences', watchlist.columns === 4 && watchlist.rows >= 15 && watchlist.hits >= watchlist.rows, JSON.stringify(watchlist));
+  const skills = await page.$$eval('.skills-grid .skill', (cards) =>
+    cards.map((card) => ({
+      featured: card.classList.contains('featured'),
+      title: card.querySelector('h3')?.textContent?.trim() ?? '',
+      chips: card.querySelectorAll('.chips li').length,
+      icon: Boolean(card.querySelector('.card-icon svg path')),
+    })),
+  );
+  check(
+    'Compétences : cartes avec icônes, compétences clés en tête',
+    skills.length === EXPECTED_SKILL_GROUPS && skills[0].featured && skills[0].title === 'Compétences clés' &&
+      skills.filter((skill) => skill.featured).length === 1 && skills.every((skill) => skill.chips >= 3 && skill.icon),
+    skills.map((skill) => `${skill.title} (${skill.chips})`).join(', '),
+  );
 
   await page.evaluate(() => document.getElementById('competences')?.scrollIntoView({ behavior: 'instant', block: 'start' }));
   await wait(page, 500);
@@ -297,11 +335,12 @@ try {
   await reduced.goto(BASE, { waitUntil: 'networkidle' });
   await wait(reduced, 300);
   const reducedBlotter = await readBlotter(reduced);
-  const reducedTicker = await reduced.evaluate(() => getComputedStyle(document.querySelector('.ticker-list[aria-hidden="true"]')).display);
+  const hiddenWhenReduced = await reduced.$$eval('.reveal:not(.is-visible)', (elements) => elements.length);
+  const statsWhenReduced = await readStats(reduced);
   check(
-    '« Réduire les animations » : contenu affiché sans attendre, bandeau immobile',
-    reducedBlotter.every((row) => row.opacity === '1') && reducedTicker === 'none',
-    `${reducedBlotter.map((row) => row.opacity).join(' ')} / copie du bandeau : ${reducedTicker}`,
+    '« Réduire les animations » : contenu affiché sans attendre',
+    reducedBlotter.every((row) => row.opacity === '1') && hiddenWhenReduced === 0 && JSON.stringify(statsWhenReduced) === JSON.stringify(EXPECTED_STATS),
+    `${reducedBlotter.map((row) => row.opacity).join(' ')} / ${hiddenWhenReduced} masqués / ${statsWhenReduced.join(' | ')}`,
   );
 
   check('Aucune erreur JavaScript ni ressource manquante', problems.length === 0, problems.join(' ; '));
