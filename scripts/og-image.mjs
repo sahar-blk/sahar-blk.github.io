@@ -70,7 +70,7 @@ h1 { font-family: Cond; font-weight: 600; font-size: 96px; line-height: 0.95; le
 svg { position: absolute; left: 0; bottom: 0; width: 1200px; height: 130px; opacity: 0.5; }
 </style></head><body>
 <div class="grid"></div><div class="glow"></div>
-<div class="main"><div><h1>Sahar Ben<br>Abdlemlak</h1><p class="role">Ingénieure Full Stack Java</p><p class="live"><i></i>En poste chez smartTrade Technologies</p><p class="url">sahar-blk.github.io</p></div>
+<div class="main"><div><h1>Sahar Ben<br>Abdlemlak</h1><p class="role">Ingénieure Full Stack Java</p><p class="live"><i></i>En poste chez SmartTrade Technologies</p><p class="url">sahar-blk.github.io</p></div>
 <div class="photo"><img src="data:image/webp;base64,${photo}" alt=""></div></div>
 <svg viewBox="0 0 1200 150" preserveAspectRatio="none">${candles}</svg>
 </body></html>`;

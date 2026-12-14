@@ -15,10 +15,10 @@ Application Angular 22 sans zone.js (zoneless), avec composants standalone, sign
   sections au défilement (directive `appReveal`), frise d'expérience dont les points apparaissent,
   barre de progression de lecture, navigation qui suit la section affichée, cartes qui se soulèvent au survol.
   Toutes respectent la préférence système « réduire les animations ».
-- Projets : LiquidityFX (smartTrade) avec ses captures d'écran, sélecteur de capture et visionneuse plein écran
+- Projets : LiquidityFX (SmartTrade) avec ses captures d'écran, sélecteur de capture et visionneuse plein écran
   (`<dialog>` : clavier, glissement au doigt, retour du focus à la fermeture) ; les autres projets sont illustrés
   par des schémas en CSS, et le projet de fin d'études est signalé comme confidentiel.
-- Compétences en cartes avec icônes, compétences clés mises en avant.
+- Compétences en cartes avec icônes, reprenant les groupes du CV ; langages et back-end mis en avant.
 - Polices IBM Plex Sans, IBM Plex Sans Condensed et IBM Plex Mono, auto-hébergées via `@fontsource`
   (licence SIL Open Font License 1.1).
 - SEO : balises Open Graph / Twitter avec image de partage, données structurées JSON-LD (`Person`).

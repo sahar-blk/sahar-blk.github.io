@@ -30,7 +30,7 @@ const EXPECTED_BLOTTER = ['En poste', 'Terminé', 'Terminé', 'Mention excellent
 const EXPECTED_PROJECTS = 4;
 const FONTS = ['IBM Plex Sans', 'IBM Plex Sans Condensed', 'IBM Plex Mono'];
 // Valeurs finales attendues des chiffres clés (voir src/app/data/profile.ts).
-const EXPECTED_STATS = ['Plus d’un an', '80 %+', '860/990'];
+const EXPECTED_STATS = ['Plus d’un an', '80 %+', '415 000+'];
 const EXPECTED_SKILL_GROUPS = 7;
 
 // Le site est servi sous le même chemin de base que le build (ex. « / » ou « /nom-du-depot/ »).
@@ -133,7 +133,7 @@ try {
 
   const portrait = await page.$eval('.portrait img', (img) => ({ loaded: img.complete && img.naturalWidth > 0, width: img.naturalWidth }));
   const badge = await page.$eval('.portrait-badge', (element) => element.textContent.replace(/\s+/g, ' ').trim());
-  check('Portrait chargé, badge « en poste »', portrait.loaded && badge === 'En poste chez smartTrade Technologies', `${portrait.width} px, ${badge}`);
+  check('Portrait chargé, badge « en poste »', portrait.loaded && badge === 'En poste chez SmartTrade Technologies', `${portrait.width} px, ${badge}`);
   check('Pas de bandeau défilant sous l’en-tête', (await page.$$('.ticker')).length === 0);
 
   // Les compteurs démarrent quand les chiffres clés entrent dans la fenêtre.
@@ -245,8 +245,8 @@ try {
     })),
   );
   check(
-    'Compétences : cartes avec icônes, compétences clés en tête',
-    skills.length === EXPECTED_SKILL_GROUPS && skills[0].featured && skills[0].title === 'Compétences clés' &&
+    'Compétences : cartes avec icônes, langages et back-end en tête',
+    skills.length === EXPECTED_SKILL_GROUPS && skills[0].featured && skills[0].title === 'Langages et back-end' &&
       skills.filter((skill) => skill.featured).length === 1 && skills.every((skill) => skill.chips >= 3 && skill.icon),
     skills.map((skill) => `${skill.title} (${skill.chips})`).join(', '),
   );

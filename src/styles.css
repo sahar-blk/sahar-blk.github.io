@@ -554,6 +554,7 @@ a:hover {
 
 .hero-summary {
   max-width: 36em;
+  text-wrap: pretty;
   margin-top: 18px;
   color: var(--ink-soft);
   font-size: 1.05rem;
@@ -843,6 +844,7 @@ a:hover {
 
 .stat-label {
   color: var(--muted);
+  text-wrap: balance;
   font-size: 14px;
   line-height: 1.4;
 }
@@ -1184,6 +1186,7 @@ a:hover {
 
 .context {
   margin-top: 6px;
+  text-wrap: pretty;
   color: var(--ink-soft);
 }
 
@@ -1211,6 +1214,7 @@ a:hover {
 
 .highlights dd {
   margin: 0;
+  text-wrap: pretty;
   color: var(--ink-soft);
   font-size: 16px;
 }
@@ -1418,6 +1422,7 @@ a:hover {
 
 .project-desc {
   color: var(--ink-soft);
+  text-wrap: pretty;
   font-size: 16px;
 }
 

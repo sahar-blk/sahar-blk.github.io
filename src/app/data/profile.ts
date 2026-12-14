@@ -118,94 +118,97 @@ export const PROFILE: Profile = {
   linkedin: 'https://www.linkedin.com/in/sahar-ben-abdlemlak-95a24524b/',
   github: 'https://github.com/sahar-blk',
   githubLabel: 'github.com/sahar-blk',
-  /** CV en PDF : déposé à la racine du dépôt, copié sous ce nom au moment du déploiement (voir README). */
+  /** CV en PDF : public/CV_Sahar_Ben_Abdlemlak.pdf (voir README). */
   cvFile: 'CV_Sahar_Ben_Abdlemlak.pdf',
   photo: 'images/sahar-ben-abdlemlak-640.webp',
   photoSmall: 'images/sahar-ben-abdlemlak-320.webp',
   summary:
-    'Diplômée de l’ENICarthage avec la mention excellente, je développe et maintiens depuis août 2025 une plateforme de trading SaaS à haute disponibilité chez smartTrade Technologies, utilisée par des institutions financières internationales. Mon projet de fin d’études, une plateforme d’engagement client, est intégré à MyBIAT, l’application bancaire de la BIAT.',
+    'Diplômée de l’ENICarthage (mention excellente), je développe depuis août 2025 une plateforme de trading SaaS à haute disponibilité chez SmartTrade Technologies, utilisée par des institutions financières internationales. J’interviens sur des architectures microservices et événementielles (Spring Boot, Kafka) comme en front-end (Angular, React). Mon projet de fin d’études est intégré à MyBIAT Retail, l’application bancaire de la BIAT.',
   stats: [
     { title: 'Expérience', value: 'Plus d’un an', label: 'sur une plateforme de trading SaaS' },
-    { title: 'Tests', value: '80 %+', count: 80, label: 'de couverture sur mon périmètre, en TDD' },
-    { title: 'Anglais', value: '860/990', count: 860, label: 'au TOEIC, niveau professionnel' },
+    { title: 'Tests', value: '80 %+', count: 80, label: 'de couverture du code développé, en TDD' },
+    { title: 'MyBIAT Retail', value: '415 000+', count: 415000, label: 'clients de l’application où est intégré mon PFE' },
   ],
   experiences: [
     {
       id: 'exp-smarttrade',
-      company: 'smartTrade Technologies',
+      company: 'SmartTrade Technologies',
       role: 'Ingénieure Full Stack Java',
       period: 'août 2025 – aujourd’hui',
       periodShort: '08.2025 – auj.',
       location: 'Tunis, Tunisie',
       status: 'live',
-      context:
-        'Plateforme de trading SaaS à haute disponibilité, utilisée par des institutions financières internationales. Équipe Agile Scrum.',
+      context: 'Plateforme de trading SaaS à haute disponibilité, utilisée par des institutions financières internationales.',
       highlights: [
         {
           title: 'Back-end',
           text: 'Développement de fonctionnalités Java / Spring Boot pour la plateforme de trading.',
         },
         {
+          title: 'Production',
+          text: 'Diagnostic et correction d’incidents complexes en production, au service de la fiabilité et de la performance.',
+        },
+        {
+          title: 'Événementiel',
+          text: 'Implémentation de la communication événementielle entre les composants de la plateforme avec Apache Kafka.',
+        },
+        {
+          title: 'Interfaces de trading',
+          text: 'Création de composants front-end réutilisables avec PonySDK et GWT.',
+        },
+        {
           title: 'Trading Blotter',
           text: 'Évolution du blotter : gestion des ordres historiques et des allocations, optimisation des recherches Elasticsearch.',
         },
         {
-          title: 'Événementiel',
-          text: 'Communication entre les composants de la plateforme avec Apache Kafka.',
+          title: 'Elasticsearch',
+          text: 'Pagination au-delà de 10 000 résultats grâce à l’implémentation de search_after, pour accéder aux données historiques volumineuses.',
         },
         {
-          title: 'Interfaces de trading',
-          text: 'Composants front-end réutilisables avec PonySDK et GWT.',
+          title: 'Tests automatisés',
+          text: 'Tests unitaires (JUnit, Mockito) et fonctionnels en XML (Scenario Runner) validant les workflows métier ; tests d’intégration TAF (Java, JUnit 5, Selenium / Chrome) sur une stack LFX réelle dédiée.',
         },
         {
-          title: 'Production',
-          text: 'Analyse et résolution d’incidents en production, avec un focus sur la fiabilité et la performance de la plateforme.',
-        },
-        {
-          title: 'Tests',
-          text: 'Développement piloté par les tests (TDD), avec plus de 80 % de couverture sur mon périmètre : tests unitaires JUnit et Mockito, scénarios fonctionnels automatisés en XML (Scenario Runner) et tests d’intégration TAF en Java, JUnit 5 et Selenium / Chrome sur une stack LFX réelle.',
+          title: 'TDD et Agile',
+          text: 'Couverture supérieure à 80 % du code développé, en équipe Agile Scrum : sprint planning, daily, revues et rétrospectives.',
         },
       ],
       technologies: [
-        'Java', 'Spring Boot', 'Apache Kafka', 'Elasticsearch', 'PonySDK', 'GWT', 'MySQL',
-        'JUnit 5', 'Mockito', 'Scenario Runner', 'TAF', 'Selenium',
+        'Java', 'Spring Boot', 'Apache Kafka', 'PonySDK', 'GWT', 'Elasticsearch', 'MySQL',
+        'JUnit', 'JUnit 5', 'Mockito', 'Scenario Runner', 'TAF', 'Selenium',
       ],
     },
     {
       id: 'exp-value',
       company: 'Value Digital Services',
-      client: 'BIAT, application bancaire MyBIAT',
+      client: 'BIAT, application bancaire MyBIAT Retail',
       role: 'Stage de fin d’études : plateforme d’engagement client',
       period: 'février 2025 – juillet 2025',
       periodShort: '02.2025 – 07.2025',
       location: 'Tunis, Tunisie',
       status: 'done',
-      context: 'Plateforme de gestion des campagnes d’engagement client, intégrée à MyBIAT.',
+      context: 'Plateforme de gestion des campagnes d’engagement client, intégrée à MyBIAT Retail (plus de 415 000 clients).',
       highlights: [
         {
           title: 'Full Stack',
-          text: 'Développement Angular et Spring Boot de tout le cycle de vie des campagnes : création, ciblage des clients, diffusion multicanal et suivi des performances.',
+          text: 'Développement Angular et Spring Boot des fonctionnalités de création et de suivi des campagnes d’engagement client.',
         },
         {
-          title: 'Core banking',
-          text: 'Intégration avec Temenos T24 pour cibler et segmenter les clients selon leurs données bancaires.',
+          title: 'Ciblage',
+          text: 'Ciblage et segmentation des clients à partir des données bancaires issues de Temenos T24.',
         },
         {
           title: 'Canaux MyBIAT',
-          text: 'Intégration des services Backbase pour communiquer avec les canaux web et mobile de l’application bancaire MyBIAT.',
+          text: 'Intégration des services Backbase pour diffuser les campagnes sur les canaux mobile et web, avec une communication asynchrone entre microservices via ActiveMQ.',
         },
         {
-          title: 'Microservices et sécurité',
-          text: 'Microservices communiquant de façon asynchrone avec ActiveMQ ; rôles et autorisations avec Keycloak, API REST sécurisées par JWT.',
-        },
-        {
-          title: 'Déploiement',
-          text: 'Conteneurisation avec Docker et déploiement sur Kubernetes / OpenShift.',
+          title: 'Sécurité et déploiement',
+          text: 'Rôles et autorisations avec Keycloak, API REST sécurisées par JWT ; participation au déploiement sur OpenShift.',
         },
       ],
       technologies: [
-        'Angular', 'Spring Boot', 'API REST', 'ActiveMQ', 'Temenos T24', 'Backbase', 'Keycloak', 'JWT',
-        'Docker', 'Kubernetes', 'OpenShift', 'MSSQL',
+        'Spring Boot', 'Angular', 'ActiveMQ', 'Backbase', 'Temenos T24', 'Keycloak', 'JWT', 'Docker',
+        'Kubernetes', 'OpenShift', 'MSSQL',
       ],
     },
     {
@@ -220,11 +223,15 @@ export const PROFILE: Profile = {
       highlights: [
         {
           title: 'Full Stack',
-          text: 'Conception et développement de l’application : back-end Spring Boot, front-end React et Material UI, base de données MySQL pour suivre les tickets et leur évolution.',
+          text: 'Conception et développement de l’application de gestion des tickets avec Spring Boot, React et Material UI.',
         },
         {
           title: 'Rôles',
-          text: 'Authentification et gestion des rôles (agents et managers), avec des permissions adaptées à chaque profil.',
+          text: 'Authentification et gestion des rôles (agents, managers), avec des permissions adaptées à chaque profil.',
+        },
+        {
+          title: 'Données',
+          text: 'Modélisation et gestion de la base de données MySQL pour suivre les tickets et leur évolution.',
         },
       ],
       technologies: ['Spring Boot', 'React', 'Material UI', 'MySQL'],
@@ -235,9 +242,9 @@ export const PROFILE: Profile = {
     {
       name: 'LiquidityFX',
       kind: 'Poste actuel',
-      context: 'smartTrade Technologies',
+      context: 'SmartTrade Technologies',
       description:
-        'Plateforme de trading SaaS à haute disponibilité de smartTrade, utilisée par des institutions financières internationales : agrégation des prix des fournisseurs de liquidité, prise et suivi des ordres, rapports d’analyse. J’y développe des fonctionnalités back-end Java / Spring Boot et des composants d’interface PonySDK / GWT, je fais évoluer le Trading Blotter et j’écris des tests d’intégration TAF sur une stack LFX réelle.',
+        'Plateforme de trading SaaS à haute disponibilité de SmartTrade, utilisée par des institutions financières internationales : agrégation des prix des fournisseurs de liquidité, prise et suivi des ordres, rapports d’analyse. J’y développe des fonctionnalités back-end Java / Spring Boot et des composants d’interface PonySDK / GWT, je fais évoluer le Trading Blotter (pagination Elasticsearch au-delà de 10 000 résultats avec search_after) et j’écris des tests d’intégration TAF sur une stack LFX réelle.',
       technologies: ['Java', 'Spring Boot', 'Apache Kafka', 'Elasticsearch', 'PonySDK', 'GWT', 'JUnit 5', 'Selenium'],
       images: [
         {
@@ -270,7 +277,7 @@ export const PROFILE: Profile = {
       kind: 'Projet de fin d’études',
       context: 'Value Digital Services, pour la BIAT',
       description:
-        'Gestion des campagnes d’engagement client, de la création au suivi des performances. Les clients sont ciblés à partir de leurs données bancaires (Temenos T24) et les campagnes sont diffusées sur les canaux web et mobile de MyBIAT (Backbase).',
+        'Gestion des campagnes d’engagement client dans MyBIAT Retail, l’application bancaire de la BIAT (plus de 415 000 clients) : création et suivi des campagnes, ciblage et segmentation des clients à partir des données Temenos T24, diffusion sur les canaux web et mobile via Backbase.',
       technologies: ['Angular', 'Spring Boot', 'ActiveMQ', 'Keycloak', 'Temenos T24', 'Backbase'],
       cover: 'lifecycle',
       confidential: true,
@@ -299,24 +306,27 @@ export const PROFILE: Profile = {
   ],
   skills: [
     {
-      category: 'Compétences clés',
-      icon: 'star',
-      items: ['Java', 'Spring Boot', 'API REST', 'Microservices', 'Apache Kafka', 'Angular', 'React', 'TypeScript'],
+      category: 'Langages et back-end',
+      icon: 'server',
+      items: [
+        'Java', 'TypeScript', 'Python', 'SQL', 'Spring Boot', 'Spring Security', 'API REST', 'Microservices',
+        'Apache Kafka', 'ActiveMQ', 'JWT', 'Keycloak',
+      ],
     },
-    { category: 'Back-end et sécurité', icon: 'server', items: ['Spring Security', 'Keycloak', 'JWT', 'ActiveMQ'] },
-    { category: 'Front-end', icon: 'layout', items: ['PonySDK', 'GWT', 'Material UI', 'HTML5 / CSS'] },
-    { category: 'Données', icon: 'database', items: ['Elasticsearch', 'MySQL', 'MSSQL', 'SQL'] },
+    { category: 'Front-end', icon: 'layout', items: ['Angular', 'React', 'PonySDK', 'GWT', 'Material UI', 'HTML5', 'CSS'] },
+    { category: 'Données', icon: 'database', items: ['MySQL', 'PostgreSQL', 'MSSQL', 'Elasticsearch'] },
+    { category: 'Cloud et DevOps', icon: 'cycle', items: ['Docker', 'Kubernetes', 'OpenShift', 'Jenkins', 'CI/CD', 'Linux'] },
     {
       category: 'Tests et qualité',
       icon: 'shield',
-      items: ['TDD', 'JUnit 5', 'Mockito', 'Selenium', 'TAF', 'Scenario Runner (XML)'],
+      items: ['TDD', 'JUnit', 'JUnit 5', 'Mockito', 'Selenium', 'Scenario Runner', 'TAF', 'SonarQube'],
+    },
+    {
+      category: 'Outils',
+      icon: 'sliders',
+      items: ['Git', 'Gradle', 'Maven', 'GitLab', 'Jira', 'Confluence', 'IA : Claude Code, Kiro, Amazon Q'],
     },
     { category: 'Banque et trading', icon: 'bank', items: ['LiquidityFX', 'Temenos T24', 'Backbase'] },
-    {
-      category: 'DevOps et méthodes',
-      icon: 'cycle',
-      items: ['Docker', 'Kubernetes', 'OpenShift', 'CI/CD', 'Git / GitLab', 'Linux', 'Agile Scrum', 'Développement assisté par IA (Claude)'],
-    },
   ],
   education: [
     {
@@ -335,7 +345,7 @@ export const PROFILE: Profile = {
   ],
   languages: [
     { name: 'Arabe', level: 'Langue maternelle' },
-    { name: 'Français', level: 'B2' },
+    { name: 'Français', level: 'C1' },
     { name: 'Anglais', level: 'Professionnel', detail: 'TOEIC 860/990' },
   ],
 };
