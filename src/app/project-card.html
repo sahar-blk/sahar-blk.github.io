@@ -1,0 +1,72 @@
+<div class="cover" [class]="'cover cover-' + project().cover" aria-hidden="true">
+  @switch (project().cover) {
+    @case ('blotter') {
+      <div class="win">
+        <div class="win-tabs"><span class="on">Ordres historiques</span><span>Allocations</span></div>
+        <div class="win-search"><app-icon name="search" /><span class="caret"></span></div>
+        <div class="win-rows">
+          @for (side of sides; track $index) {
+            <div class="win-row">
+              <span class="side" [class.sell]="side === 'sell'">{{ side === 'buy' ? 'Achat' : 'Vente' }}</span>
+              <i></i><i></i><i></i>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @case ('lifecycle') {
+      <ol class="flow">
+        @for (step of lifecycle; track step; let i = $index) {
+          <li><span class="flow-n">{{ i + 1 }}</span>{{ step }}</li>
+        }
+      </ol>
+      <div class="channels"><span>Canal web</span><span>Canal mobile</span></div>
+    }
+    @case ('kanban') {
+      <div class="board">
+        @for (column of board; track column.title) {
+          <div class="board-col">
+            <span class="board-title">{{ column.title }}</span>
+            @for (card of column.cards; track $index) {
+              <i class="ticket" [class.dragging]="card === 'drag'"></i>
+            }
+          </div>
+        }
+      </div>
+    }
+    @case ('roles') {
+      <div class="win">
+        <div class="win-tabs">
+          @for (role of roles; track role; let first = $first) {
+            <span [class.on]="first">{{ role }}</span>
+          }
+        </div>
+        <div class="win-rows">
+          @for (priority of priorities; track priority) {
+            <div class="win-row"><span class="prio" [attr.data-p]="priority"></span><i></i><i></i></div>
+          }
+        </div>
+        <span class="kb">Base de connaissances</span>
+      </div>
+    }
+  }
+</div>
+<div class="project-body">
+  <p class="project-meta">
+    <span class="project-kind">{{ project().kind }}</span>
+    <span>{{ project().context }}</span>
+  </p>
+  <h3>{{ project().name }}</h3>
+  <p class="project-desc">{{ project().description }}</p>
+  <ul class="tags" aria-label="Technologies utilisées">
+    @for (tech of project().technologies; track tech) {
+      <li>{{ tech }}</li>
+    }
+  </ul>
+  @if (project().codeUrl; as url) {
+    <a class="code-link" [href]="url" target="_blank" rel="noopener">
+      <app-icon name="code" />
+      Code source sur GitHub
+    </a>
+  }
+</div>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>Sahar Ben Abdlemlak — Ingénieure Full Stack Java</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portfolio de Sahar Ben Abdlemlak, ingénieure Full Stack Java chez smartTrade Technologies : plateforme de trading SaaS, Spring Boot, Kafka, Angular. Diplômée de l’ENICarthage avec la mention excellente.">
+  <meta name="author" content="Sahar Ben Abdlemlak">
+  <meta name="theme-color" content="#070d1a">
+  <link rel="canonical" href="https://sahar-blk.github.io/">
+
+  <meta property="og:type" content="profile">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Sahar Ben Abdlemlak">
+  <meta property="og:url" content="https://sahar-blk.github.io/">
+  <meta property="og:title" content="Sahar Ben Abdlemlak — Ingénieure Full Stack Java">
+  <meta property="og:description" content="Plateforme de trading SaaS chez smartTrade Technologies, projet de fin d’études intégré à MyBIAT. Java, Spring Boot, Kafka, Angular.">
+  <meta property="og:image" content="https://sahar-blk.github.io/images/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sahar Ben Abdlemlak, ingénieure Full Stack Java">
+  <meta property="profile:first_name" content="Sahar">
+  <meta property="profile:last_name" content="Ben Abdlemlak">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sahar Ben Abdlemlak — Ingénieure Full Stack Java">
+  <meta name="twitter:description" content="Plateforme de trading SaaS chez smartTrade Technologies, projet de fin d’études intégré à MyBIAT. Java, Spring Boot, Kafka, Angular.">
+  <meta name="twitter:image" content="https://sahar-blk.github.io/images/og-image.png">
+
+  <script>
+    // Thème appliqué avant le premier affichage : choix mémorisé, sinon sombre (esprit terminal de trading).
+    (function () {
+      var theme = 'dark';
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') theme = saved;
+      } catch (e) {}
+      document.documentElement.setAttribute('data-theme', theme);
+      if (theme === 'light') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f5f7fb');
+    })();
+  </script>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Sahar Ben Abdlemlak",
+      "jobTitle": "Ingénieure Full Stack Java",
+      "url": "https://sahar-blk.github.io/",
+      "email": "mailto:benabdlemlaksahar@gmail.com",
+      "address": { "@type": "PostalAddress", "addressLocality": "Tunis", "addressCountry": "TN" },
+      "worksFor": { "@type": "Organization", "name": "smartTrade Technologies" },
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "École Nationale d’Ingénieurs de Carthage (ENICarthage)" },
+      "knowsAbout": ["Java", "Spring Boot", "Apache Kafka", "Elasticsearch", "Angular", "React", "Microservices", "TDD", "Temenos T24", "Keycloak"],
+      "knowsLanguage": ["ar", "fr", "en"],
+      "sameAs": ["https://www.linkedin.com/in/sahar-ben-abdlemlak-95a24524b/", "https://github.com/sahar-blk"]
+    }
+  </script>
+</head>
+<body>
+  <app-root></app-root>
+  <noscript>
+    <p>Sahar Ben Abdlemlak — Ingénieure Full Stack Java.
+      <a href="CV_Sahar_Ben_Abdlemlak.pdf">Télécharger le CV (PDF)</a></p>
+  </noscript>
+</body>
+</html>
