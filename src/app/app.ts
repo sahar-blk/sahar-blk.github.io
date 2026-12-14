@@ -3,6 +3,7 @@ import { makeChart } from './chart';
 import { PROFILE, type Status } from './data/profile';
 import { IconComponent } from './icon';
 import { ProjectCardComponent } from './project-card';
+import { ProjectViewerComponent } from './project-viewer';
 import { ThemeService } from './theme.service';
 
 interface NavItem {
@@ -45,7 +46,7 @@ function splitPeriod(period: string): { from: string; to: string } {
 
 @Component({
   selector: 'app-root',
-  imports: [IconComponent, ProjectCardComponent],
+  imports: [IconComponent, ProjectCardComponent, ProjectViewerComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
   host: { '(document:keydown.escape)': 'closeMenu()' },

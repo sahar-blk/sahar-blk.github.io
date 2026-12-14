@@ -230,11 +230,11 @@
     <div class="container">
       <h2 id="projets-title" class="section-title">Projets</h2>
       <p class="section-intro">
-        Les projets de mes expériences et deux projets dont le code est sur GitHub.
+        Les projets de mes expériences, et deux projets dont le code est sur GitHub.
       </p>
       <div class="project-grid">
         @for (project of data.projects; track project.name) {
-          <app-project-card [project]="project" />
+          <app-project-card [project]="project" (zoom)="viewer.open(project, $event)" />
         }
       </div>
     </div>
@@ -389,3 +389,5 @@
     </a>
   </div>
 </footer>
+
+<app-project-viewer #viewer />

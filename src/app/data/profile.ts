@@ -29,14 +29,33 @@ export interface Experience {
   codeUrl?: string;
 }
 
-/** Projet présenté dans la section « Projets », avec un schéma de son fonctionnement en guise de visuel. */
+/** Capture d'écran d'un projet : grande image (aussi affichée dans la visionneuse) et variante de 720 px. */
+export interface Screenshot {
+  src: string;
+  small: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+/**
+ * Projet présenté dans la section « Projets » : avec des captures d'écran (`images`),
+ * sinon avec un schéma de son fonctionnement (`cover`).
+ */
 export interface PortfolioProject {
   name: string;
   kind: string;
   context: string;
   description: string;
   technologies: string[];
-  cover: 'blotter' | 'lifecycle' | 'kanban' | 'roles';
+  images?: Screenshot[];
+  cover?: 'lifecycle' | 'kanban' | 'roles';
+  /** Courte remarque sous la description (origine des captures, etc.). */
+  note?: string;
+  /** Projet confidentiel : mention « Confidentiel » et cadenas. */
+  confidential?: boolean;
+  /** Carte sur toute la largeur, en tête de la section. */
+  featured?: boolean;
   codeUrl?: string;
 }
 
@@ -218,13 +237,37 @@ export const PROFILE: Profile = {
   ],
   projects: [
     {
-      name: 'Trading Blotter',
+      name: 'LiquidityFX',
       kind: 'Poste actuel',
       context: 'smartTrade Technologies',
       description:
-        'Évolution du blotter de la plateforme de trading : gestion des ordres historiques et des allocations, et optimisation des recherches Elasticsearch.',
-      technologies: ['Java', 'Spring Boot', 'Elasticsearch', 'PonySDK', 'GWT'],
-      cover: 'blotter',
+        'Plateforme de trading SaaS à haute disponibilité de smartTrade, utilisée par des institutions financières internationales : agrégation des prix des fournisseurs de liquidité, prise et suivi des ordres, rapports d’analyse. J’y développe des fonctionnalités back-end Java / Spring Boot et des composants d’interface PonySDK / GWT, je fais évoluer le Trading Blotter et j’écris des tests d’intégration TAF sur une stack LFX réelle.',
+      technologies: ['Java', 'Spring Boot', 'Apache Kafka', 'Elasticsearch', 'PonySDK', 'GWT', 'JUnit 5', 'Selenium'],
+      images: [
+        {
+          src: 'images/projects/liquidityfx-agregation-1600.webp',
+          small: 'images/projects/liquidityfx-agregation-720.webp',
+          width: 1600,
+          height: 866,
+          alt: 'Écran d’agrégation de LiquidityFX : prix en streaming par paire de devises, profondeur de marché par fournisseur de liquidité, tickets d’ordres et blotter des ordres',
+        },
+        {
+          src: 'images/projects/liquidityfx-ticket-1600.webp',
+          small: 'images/projects/liquidityfx-ticket-720.webp',
+          width: 1600,
+          height: 847,
+          alt: 'Ticket de trading de LiquidityFX : échelle des ténors EUR/USD, détail d’un ordre à terme exécuté et blotter des ordres',
+        },
+        {
+          src: 'images/projects/liquidityfx-analyses-1600.webp',
+          small: 'images/projects/liquidityfx-analyses-720.webp',
+          width: 1600,
+          height: 877,
+          alt: 'Rapport d’analyse « LP Overview » de LiquidityFX : volumes par client et par paire de devises',
+        },
+      ],
+      note: 'Captures de la plateforme, avec des données de démonstration.',
+      featured: true,
     },
     {
       name: 'Plateforme d’engagement client',
@@ -234,6 +277,8 @@ export const PROFILE: Profile = {
         'Gestion des campagnes d’engagement client, de la création au suivi des performances. Les clients sont ciblés à partir de leurs données bancaires (Temenos T24) et les campagnes sont diffusées sur les canaux web et mobile de MyBIAT (Backbase).',
       technologies: ['Angular', 'Spring Boot', 'ActiveMQ', 'Keycloak', 'Temenos T24', 'Backbase'],
       cover: 'lifecycle',
+      confidential: true,
+      note: 'Projet confidentiel : pas de captures d’écran, le schéma résume son fonctionnement.',
     },
     {
       name: 'Système de gestion des tickets',

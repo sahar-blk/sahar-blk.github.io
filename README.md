@@ -11,12 +11,14 @@ Application Angular 22 sans zone.js (zoneless), avec composants standalone, sign
 
 - Polices IBM Plex Sans, IBM Plex Sans Condensed et IBM Plex Mono, auto-hébergées via `@fontsource`
   (licence SIL Open Font License 1.1).
-- Projets illustrés par des schémas en CSS (blotter, cycle de vie, tableau de tickets, espaces par rôle) :
-  aucune capture d'écran d'application interne n'est publiée.
+- Projets : LiquidityFX (smartTrade) avec ses captures d'écran, sélecteur de capture et visionneuse plein écran
+  (`<dialog>` : clavier, glissement au doigt, retour du focus à la fermeture) ; les autres projets sont illustrés
+  par des schémas en CSS (cycle de vie, tableau de tickets, espaces par rôle), et le projet de fin d'études
+  est signalé comme confidentiel.
 - Accessibilité : navigation au clavier, lien d'évitement, tableaux décrits pour les lecteurs d'écran,
   préférence « réduire les animations » respectée (bandeau immobile, contenu affiché immédiatement).
 - SEO : balises Open Graph / Twitter avec image de partage, données structurées JSON-LD (`Person`).
-- Test de fumée dans la CI : le build est chargé dans Chrome avant chaque déploiement.
+- Test de fumée dans la CI : le build est chargé dans Chrome avant chaque déploiement (30 vérifications).
 
 ## Lancer le site en local
 
@@ -36,6 +38,9 @@ expériences, projets, compétences, formation, langues).
 
 - **Compétences** : chaque ligne de la watchlist liste dans `usedAt` les expériences où la compétence a été
   utilisée ; les autres compétences vont dans `otherSkills`.
+- **Projets** : avec des captures (`images`, en WebP de 1600 et 720 px de large dans `public/images/projects/`)
+  ou avec un schéma (`cover`) ; `featured: true` met la carte sur toute la largeur, `confidential: true`
+  affiche la mention « Confidentiel ».
 - **CV** : remplacer `public/CV_Sahar_Ben_Abdlemlak.pdf` par le nouveau PDF, sous le même nom.
 - **Image de partage** (aperçu sur LinkedIn) : après un changement de titre ou de parcours,
   `npm run og-image` régénère `public/images/og-image.png`.
@@ -60,7 +65,8 @@ src/
     app.config.ts        configuration (détection de changements zoneless)
     app.ts, app.html     page : en-tête, bandeau, blotter, sections
     chart.ts             graphique en chandeliers décoratif (graine fixe, aucune donnée réelle)
-    project-card.*       carte d'un projet et son schéma
+    project-card.*       carte d'un projet : captures ou schéma
+    project-viewer.*     visionneuse plein écran des captures
     data/profile.ts      contenu du portfolio
     theme.service.ts     thème sombre / clair
     icon.ts, icons.ts    icônes SVG
@@ -68,6 +74,7 @@ public/
   CV_Sahar_Ben_Abdlemlak.pdf
   favicon.svg
   images/og-image.png    image de partage (générée par scripts/og-image.mjs)
+  images/projects/       captures d'écran des projets (WebP)
 scripts/
   smoke-test.mjs         test de fumée (Playwright + Chrome)
   og-image.mjs           génération de l'image de partage

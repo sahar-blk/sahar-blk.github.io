@@ -904,9 +904,10 @@ a:hover {
 
 /* ---------- Projets ---------- */
 
+/* Grille de 3 colonnes : projet mis en avant sur toute la largeur, les autres sur une colonne. */
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -918,6 +919,141 @@ a:hover {
   border-radius: var(--radius);
   background: var(--panel);
   box-shadow: var(--shadow);
+}
+
+.project-card.featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+/* Captures d'écran, avec sélecteur et agrandissement dans la visionneuse. */
+.project-media {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  background: #000;
+}
+
+.project-card.featured .project-media {
+  border-bottom: 0;
+  border-right: 1px solid var(--line);
+}
+
+.project-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1600 / 866;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  cursor: zoom-in;
+}
+
+.project-card.featured .project-shot {
+  height: 100%;
+  min-height: 380px;
+  aspect-ratio: auto;
+}
+
+.project-shot:focus-visible {
+  outline-offset: -4px;
+}
+
+.project-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.project-shot img.active {
+  opacity: 1;
+}
+
+.zoom-hint {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(7, 13, 26, 0.78);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.project-shot:hover .zoom-hint,
+.project-shot:focus-visible .zoom-hint {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .zoom-hint {
+    opacity: 1;
+  }
+}
+
+.shot-switch {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  display: flex;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(7, 13, 26, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  translate: -50% 0;
+}
+
+.shot-switch button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.shot-switch button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: width 0.3s var(--ease-out), background-color 0.3s ease;
+}
+
+.shot-switch button:hover::before {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.shot-switch button.active::before {
+  width: 18px;
+  background: #ffffff;
+}
+
+.shot-switch button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 0;
 }
 
 .project-body {
@@ -967,6 +1103,44 @@ a:hover {
   align-self: flex-start;
 }
 
+.project-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.project-note.confidential {
+  color: var(--amber);
+}
+
+.project-note .icon {
+  margin-top: 2px;
+}
+
+.cover-stamp {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--amber);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.cover-stamp .icon svg {
+  width: 14px;
+  height: 14px;
+}
+
 /* Visuels des projets : schémas en CSS, sans données réelles. */
 .cover {
   position: relative;
@@ -1006,30 +1180,6 @@ a:hover {
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
-.win-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 12px 4px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  color: var(--accent);
-}
-
-.caret {
-  width: 1px;
-  height: 14px;
-  background: var(--accent);
-  animation: caret 1.1s steps(1) infinite;
-}
-
-@keyframes caret {
-  50% {
-    opacity: 0;
-  }
-}
-
 .win-rows {
   display: grid;
   gap: 1px;
@@ -1038,10 +1188,8 @@ a:hover {
 
 .win-row {
   display: grid;
-  grid-template-columns: 54px 1.4fr 1fr 0.7fr;
   align-items: center;
   gap: 12px;
-  height: 21px;
 }
 
 .win-row i {
@@ -1050,19 +1198,9 @@ a:hover {
   background: var(--line-strong);
 }
 
-.side {
-  color: var(--up);
-  font-weight: 600;
-}
-
-.side.sell {
-  color: var(--down);
-}
-
 .cover-roles .win-row {
   grid-template-columns: 10px 1.6fr 0.8fr;
-  height: 24px;
-  padding: 0 0;
+  height: 20px;
 }
 
 .cover-roles .win-rows {
@@ -1087,7 +1225,7 @@ a:hover {
 .kb {
   position: absolute;
   right: 34px;
-  bottom: 30px;
+  bottom: 24px;
   padding: 3px 10px;
   border: 1px solid var(--line-strong);
   border-radius: 4px;
@@ -1098,8 +1236,8 @@ a:hover {
 .flow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-  margin: 14px 0 0;
+  gap: 12px;
+  margin: 34px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1108,13 +1246,13 @@ a:hover {
   position: relative;
   display: grid;
   justify-items: start;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 8px 9px;
   border: 1px solid var(--line-strong);
   border-radius: 8px;
   background: var(--panel);
   color: var(--ink);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
 }
 
@@ -1122,8 +1260,8 @@ a:hover {
   content: "";
   position: absolute;
   top: 50%;
-  right: -23px;
-  width: 22px;
+  right: -13px;
+  width: 12px;
   height: 1px;
   background: var(--accent);
 }
@@ -1153,7 +1291,7 @@ a:hover {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 26px;
+  margin-top: 18px;
 }
 
 .channels span {
@@ -1488,6 +1626,154 @@ a:hover {
   gap: 4px;
 }
 
+/* ---------- Visionneuse des captures (<dialog>) ---------- */
+
+/* Page figée derrière la visionneuse, sans décalage quand la barre de défilement disparaît. */
+html:has(.viewer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: clamp(12px, 3vw, 32px);
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  overflow: hidden;
+}
+
+.viewer[open] {
+  display: grid;
+  place-items: center;
+}
+
+.viewer::backdrop {
+  background: rgba(3, 6, 12, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.viewer :focus-visible {
+  outline-color: #ffffff;
+}
+
+.viewer-panel {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 14px;
+  width: min(1600px, 100%);
+  height: 100%;
+}
+
+.viewer-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.viewer-title {
+  margin: 0 auto 0 0;
+  color: #ffffff;
+  font-family: var(--font-cond);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.viewer-count {
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.viewer-close,
+.viewer-nav {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.viewer-close {
+  width: 42px;
+  height: 42px;
+}
+
+.viewer-close:hover,
+.viewer-nav:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.viewer-close .icon svg,
+.viewer-nav .icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.viewer-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  touch-action: pan-y;
+}
+
+.viewer-figure {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+}
+
+.viewer-figure img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 170px);
+  max-height: calc(100dvh - 170px);
+  border-radius: 8px;
+  background: #000;
+  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.8);
+}
+
+.viewer-figure figcaption {
+  max-width: 80ch;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14.5px;
+  text-align: center;
+}
+
+.viewer-nav {
+  position: absolute;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  background: rgba(7, 13, 26, 0.7);
+  translate: 0 -50%;
+}
+
+.viewer-nav.prev {
+  left: 10px;
+}
+
+.viewer-nav.next {
+  right: 10px;
+}
+
 /* ---------- Navigation repliée ---------- */
 
 @media (max-width: 960px) {
@@ -1605,6 +1891,32 @@ a:hover {
     grid-template-columns: 1fr;
     gap: 40px;
   }
+
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .project-card.featured {
+    display: flex;
+  }
+
+  .project-card.featured .project-media {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project-card.featured .project-shot {
+    min-height: 0;
+    aspect-ratio: 1600 / 866;
+  }
+
+  /* Dernière carte seule sur sa rangée : centrée, à la même largeur que les autres. */
+  .project-card:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 10px);
+  }
 }
 
 /* ---------- Mobile ---------- */
@@ -1646,6 +1958,11 @@ a:hover {
 
   .project-grid {
     grid-template-columns: 1fr;
+  }
+
+  .project-card:last-child:nth-child(even) {
+    justify-self: stretch;
+    width: auto;
   }
 
   .project-body {
@@ -1712,6 +2029,11 @@ a:hover {
     padding: 7px 9px;
   }
 
+  .viewer-nav {
+    width: 38px;
+    height: 38px;
+  }
+
   .contact-list div {
     grid-template-columns: 1fr;
     gap: 2px;
@@ -1756,7 +2078,10 @@ a:hover {
   .hero-chart,
   .actions,
   .theme-toggle,
-  .cover {
+  .cover,
+  .viewer,
+  .shot-switch,
+  .zoom-hint {
     display: none;
   }
 

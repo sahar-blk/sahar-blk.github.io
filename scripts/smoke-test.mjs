@@ -18,6 +18,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.pdf': 'application/pdf',
@@ -133,19 +134,77 @@ try {
   const ledger = await page.$$eval('.ledger-row', (rows) => rows.map((row) => row.id));
   check('Expériences', ledger.length === 3 && ledger[0] === 'exp-smarttrade', ledger.join(', '));
 
+  // ---------- Projets ----------
+  await page.evaluate(() => document.querySelector('app-project-card.featured')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await wait(page, 1200);
   const projects = await page.$$eval('app-project-card', (cards) =>
     cards.map((card) => ({
       title: card.querySelector('h3')?.textContent?.trim() ?? '',
+      featured: card.classList.contains('featured'),
+      images: [...card.querySelectorAll('.project-shot img')].map((img) => img.complete && img.naturalWidth > 0),
       cover: card.querySelector('.cover')?.getBoundingClientRect().height ?? 0,
+      confidential: Boolean(card.querySelector('.project-note.confidential')) && Boolean(card.querySelector('.cover-stamp')),
       code: card.querySelector('a.code-link')?.getAttribute('href') ?? '',
     })),
   );
+  const featured = projects.filter((project) => project.featured);
   check(
-    'Projets : cartes et schémas',
-    projects.length === EXPECTED_PROJECTS && projects.every((project) => project.cover > 100) &&
+    'Projets : LiquidityFX en tête avec ses captures, schémas pour les autres',
+    projects.length === EXPECTED_PROJECTS && featured.length === 1 && featured[0].title === 'LiquidityFX' &&
+      featured[0].images.length === 3 && featured[0].images.every(Boolean) &&
+      projects.filter((project) => !project.featured).every((project) => project.cover > 100) &&
       projects.filter((project) => project.code.startsWith('https://github.com/sahar-blk/')).length === 2,
-    projects.map((project) => project.title).join(', '),
+    projects.map((project) => `${project.title} (${project.images.filter(Boolean).length}/${project.images.length} captures)`).join(', '),
   );
+  check(
+    'Projets : projet de fin d’études marqué confidentiel',
+    projects.filter((project) => project.confidential).map((project) => project.title).join() === 'Plateforme d’engagement client',
+  );
+
+  const gallery = page.locator('app-project-card.featured');
+  await gallery.locator('.shot-switch button').nth(1).click();
+  await wait(page, 600);
+  const switched = await gallery.evaluate((card) => ({
+    active: [...card.querySelectorAll('.project-shot img')].findIndex((img) => img.classList.contains('active')),
+    pressed: card.querySelector('.shot-switch button:nth-child(2)')?.getAttribute('aria-pressed'),
+    opacity: getComputedStyle(card.querySelector('.project-shot img.active')).opacity,
+  }));
+  check('Captures : changement de capture', switched.active === 1 && switched.pressed === 'true' && switched.opacity === '1', JSON.stringify(switched));
+
+  await gallery.locator('.project-shot').click();
+  await page.waitForSelector('dialog.viewer[open] .viewer-figure img', { timeout: 5000 });
+  await wait(page, 600);
+  const readViewer = () =>
+    page.evaluate(() => {
+      const dialog = document.querySelector('dialog.viewer');
+      const img = dialog?.querySelector('.viewer-figure img');
+      return {
+        open: Boolean(dialog?.open),
+        title: dialog?.querySelector('.viewer-title')?.textContent?.trim() ?? '',
+        count: (dialog?.querySelector('.viewer-count')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
+        loaded: Boolean(img && img.complete && img.naturalWidth >= 1600),
+        focus: document.activeElement?.className ?? '',
+        locked: getComputedStyle(document.documentElement).overflow === 'hidden',
+      };
+    });
+  const viewer = await readViewer();
+  check(
+    'Visionneuse : ouverture sur la capture affichée, en grande taille',
+    viewer.open && viewer.title === 'LiquidityFX' && viewer.count === '2 / 3' && viewer.loaded && viewer.focus.includes('viewer-close') && viewer.locked,
+    JSON.stringify(viewer),
+  );
+  await page.keyboard.press('ArrowRight');
+  await wait(page, 400);
+  const afterArrow = await readViewer();
+  check('Visionneuse : navigation au clavier', afterArrow.count === '3 / 3' && afterArrow.loaded, afterArrow.count);
+  await page.keyboard.press('Escape');
+  await wait(page, 400);
+  const afterClose = await page.evaluate(() => ({
+    open: Boolean(document.querySelector('dialog.viewer')?.open),
+    focusOnCard: document.activeElement?.classList.contains('project-shot') ?? false,
+    locked: getComputedStyle(document.documentElement).overflow === 'hidden',
+  }));
+  check('Visionneuse : fermeture avec Échap et retour du focus', !afterClose.open && afterClose.focusOnCard && !afterClose.locked, JSON.stringify(afterClose));
 
   const watchlist = await page.evaluate(() => ({
     columns: document.querySelectorAll('.watchlist thead th').length,

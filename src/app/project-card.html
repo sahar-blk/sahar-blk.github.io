@@ -1,56 +1,87 @@
-<div class="cover" [class]="'cover cover-' + project().cover" aria-hidden="true">
-  @switch (project().cover) {
-    @case ('blotter') {
-      <div class="win">
-        <div class="win-tabs"><span class="on">Ordres historiques</span><span>Allocations</span></div>
-        <div class="win-search"><app-icon name="search" /><span class="caret"></span></div>
-        <div class="win-rows">
-          @for (side of sides; track $index) {
-            <div class="win-row">
-              <span class="side" [class.sell]="side === 'sell'">{{ side === 'buy' ? 'Achat' : 'Vente' }}</span>
-              <i></i><i></i><i></i>
+@if (images().length > 0) {
+  <div class="project-media">
+    <button
+      class="project-shot"
+      type="button"
+      [attr.aria-label]="'Agrandir la capture : ' + shot().alt"
+      (click)="zoom.emit(active())"
+    >
+      @for (image of images(); track image.src; let i = $index) {
+        <img
+          [src]="image.small"
+          [attr.srcset]="srcset(image)"
+          [attr.sizes]="sizes()"
+          [width]="image.width"
+          [height]="image.height"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          [class.active]="i === active()"
+        />
+      }
+      <span class="zoom-hint" aria-hidden="true">
+        <app-icon name="expand" />
+        Agrandir
+      </span>
+    </button>
+    @if (images().length > 1) {
+      <div class="shot-switch" role="group" [attr.aria-label]="'Captures d’écran : ' + project().name">
+        @for (image of images(); track image.src; let i = $index) {
+          <button
+            type="button"
+            [class.active]="i === active()"
+            [attr.aria-pressed]="i === active()"
+            [attr.aria-label]="'Capture ' + (i + 1) + ' sur ' + images().length"
+            (click)="active.set(i)"
+          ></button>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <div [class]="'cover cover-' + project().cover" aria-hidden="true">
+    @if (project().confidential) {
+      <span class="cover-stamp"><app-icon name="lock" /> Confidentiel</span>
+    }
+    @switch (project().cover) {
+      @case ('lifecycle') {
+        <ol class="flow">
+          @for (step of lifecycle; track step; let i = $index) {
+            <li><span class="flow-n">{{ i + 1 }}</span>{{ step }}</li>
+          }
+        </ol>
+        <div class="channels"><span>Canal web</span><span>Canal mobile</span></div>
+      }
+      @case ('kanban') {
+        <div class="board">
+          @for (column of board; track column.title) {
+            <div class="board-col">
+              <span class="board-title">{{ column.title }}</span>
+              @for (card of column.cards; track $index) {
+                <i class="ticket" [class.dragging]="card === 'drag'"></i>
+              }
             </div>
           }
         </div>
-      </div>
-    }
-    @case ('lifecycle') {
-      <ol class="flow">
-        @for (step of lifecycle; track step; let i = $index) {
-          <li><span class="flow-n">{{ i + 1 }}</span>{{ step }}</li>
-        }
-      </ol>
-      <div class="channels"><span>Canal web</span><span>Canal mobile</span></div>
-    }
-    @case ('kanban') {
-      <div class="board">
-        @for (column of board; track column.title) {
-          <div class="board-col">
-            <span class="board-title">{{ column.title }}</span>
-            @for (card of column.cards; track $index) {
-              <i class="ticket" [class.dragging]="card === 'drag'"></i>
+      }
+      @case ('roles') {
+        <div class="win">
+          <div class="win-tabs">
+            @for (role of roles; track role; let first = $first) {
+              <span [class.on]="first">{{ role }}</span>
             }
           </div>
-        }
-      </div>
-    }
-    @case ('roles') {
-      <div class="win">
-        <div class="win-tabs">
-          @for (role of roles; track role; let first = $first) {
-            <span [class.on]="first">{{ role }}</span>
-          }
+          <div class="win-rows">
+            @for (priority of priorities; track priority) {
+              <div class="win-row"><span class="prio" [attr.data-p]="priority"></span><i></i><i></i></div>
+            }
+          </div>
+          <span class="kb">Base de connaissances</span>
         </div>
-        <div class="win-rows">
-          @for (priority of priorities; track priority) {
-            <div class="win-row"><span class="prio" [attr.data-p]="priority"></span><i></i><i></i></div>
-          }
-        </div>
-        <span class="kb">Base de connaissances</span>
-      </div>
+      }
     }
-  }
-</div>
+  </div>
+}
 <div class="project-body">
   <p class="project-meta">
     <span class="project-kind">{{ project().kind }}</span>
@@ -58,6 +89,14 @@
   </p>
   <h3>{{ project().name }}</h3>
   <p class="project-desc">{{ project().description }}</p>
+  @if (project().note; as note) {
+    <p class="project-note" [class.confidential]="project().confidential">
+      @if (project().confidential) {
+        <app-icon name="lock" />
+      }
+      {{ note }}
+    </p>
+  }
   <ul class="tags" aria-label="Technologies utilisées">
     @for (tech of project().technologies; track tech) {
       <li>{{ tech }}</li>
