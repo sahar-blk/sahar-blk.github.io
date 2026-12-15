@@ -1,4 +1,5 @@
-// Génère l'image de partage (Open Graph, 1200 × 630) : public/images/og-image.png.
+// Génère les images de partage (Open Graph, 1200 × 630) : public/images/og-image.png (français)
+// et public/images/og-image-en.png (anglais).
 // À relancer après un changement de nom, de titre ou de parcours : npm run og-image
 // Chrome installé est utilisé par défaut ; CHROME_PATH permet d'indiquer un autre exécutable.
 
@@ -49,7 +50,12 @@ const candles = series
   })
   .join('');
 
-const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+const TEXTS = {
+  fr: { file: 'og-image.png', lang: 'fr', role: 'Ingénieure Full Stack Java', live: 'En poste chez SmartTrade Technologies' },
+  en: { file: 'og-image-en.png', lang: 'en', role: 'Full Stack Java Engineer', live: 'Currently at SmartTrade Technologies' },
+};
+
+const page = ({ lang, role, live }) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
 @font-face { font-family: Sans; src: url(data:font/woff2;base64,${sans}) format('woff2'); }
 @font-face { font-family: Cond; font-weight: 600; src: url(data:font/woff2;base64,${condensed}) format('woff2'); }
 @font-face { font-family: Cond; font-weight: 500; src: url(data:font/woff2;base64,${condensedMedium}) format('woff2'); }
@@ -70,7 +76,7 @@ h1 { font-family: Cond; font-weight: 600; font-size: 96px; line-height: 0.95; le
 svg { position: absolute; left: 0; bottom: 0; width: 1200px; height: 130px; opacity: 0.5; }
 </style></head><body>
 <div class="grid"></div><div class="glow"></div>
-<div class="main"><div><h1>Sahar Ben<br>Abdlemlak</h1><p class="role">Ingénieure Full Stack Java</p><p class="live"><i></i>En poste chez SmartTrade Technologies</p><p class="url">sahar-blk.github.io</p></div>
+<div class="main"><div><h1>Sahar Ben<br>Abdlemlak</h1><p class="role">${role}</p><p class="live"><i></i>${live}</p><p class="url">sahar-blk.github.io</p></div>
 <div class="photo"><img src="data:image/webp;base64,${photo}" alt=""></div></div>
 <svg viewBox="0 0 1200 150" preserveAspectRatio="none">${candles}</svg>
 </body></html>`;
@@ -80,10 +86,12 @@ await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch(
   process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
 );
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.setContent(html, { waitUntil: 'load' });
-await page.evaluate(() => document.fonts.ready);
-const output = fileURLToPath(new URL('og-image.png', outDir));
-await page.screenshot({ path: output });
+const browserPage = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+for (const text of Object.values(TEXTS)) {
+  await browserPage.setContent(page(text), { waitUntil: 'load' });
+  await browserPage.evaluate(() => document.fonts.ready);
+  const output = fileURLToPath(new URL(text.file, outDir));
+  await browserPage.screenshot({ path: output });
+  console.log(`Image de partage enregistrée : ${output}`);
+}
 await browser.close();
-console.log(`Image de partage enregistrée : ${output}`);

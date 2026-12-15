@@ -1,21 +1,17 @@
 import { Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { makeChart } from './chart';
 import { CountUpDirective } from './count-up.directive';
-import { PROFILE, type Status } from './data/profile';
+import type { Status } from './data/profile';
+import { LanguageService, type Lang } from './i18n';
 import { IconComponent } from './icon';
 import { ProjectCardComponent } from './project-card';
 import { ProjectViewerComponent } from './project-viewer';
 import { RevealDirective } from './reveal.directive';
 import { ThemeService } from './theme.service';
 
-interface NavItem {
-  id: string;
-  label: string;
-}
-
 /** Ligne du blotter « Parcours » du haut de page. */
 interface BlotterRow {
-  href: string;
+  id: string;
   period: string;
   title: string;
   detail: string;
@@ -23,14 +19,7 @@ interface BlotterRow {
   statusLabel: string;
 }
 
-const STATUS_LABELS: Record<Status, string> = { live: 'En poste', done: 'Terminé', honor: 'Diplômée' };
-
-/** Intitulés courts des postes, pour le blotter. */
-const SHORT_ROLES: Record<string, string> = {
-  'exp-smarttrade': 'Ingénieure Full Stack Java',
-  'exp-value': 'Stage de fin d’études, plateforme d’engagement client',
-  'exp-omnilink': 'Stage d’été, gestion des tickets',
-};
+const NAV_IDS = ['experience', 'projets', 'competences', 'formation', 'contact'] as const;
 
 @Component({
   selector: 'app-root',
@@ -40,7 +29,12 @@ const SHORT_ROLES: Record<string, string> = {
   host: { '(document:keydown.escape)': 'closeMenu()' },
 })
 export class App {
-  protected readonly data = PROFILE;
+  private readonly i18n = inject(LanguageService);
+  private readonly themeService = inject(ThemeService);
+
+  protected readonly lang = this.i18n.lang;
+  protected readonly t = this.i18n.t;
+  protected readonly data = this.i18n.profile;
   protected readonly year = new Date().getFullYear();
   protected readonly chart = makeChart(72, 1440, 170);
   protected readonly menuOpen = signal(false);
@@ -48,41 +42,39 @@ export class App {
   protected readonly scrolled = signal(false);
   /** Section visible au centre de l'écran : lien actif dans la navigation. */
   protected readonly activeSection = signal('');
-
-  private readonly themeService = inject(ThemeService);
   protected readonly isDark = computed(() => this.themeService.theme() === 'dark');
 
-  protected readonly nav: NavItem[] = [
-    { id: 'experience', label: 'Expérience' },
-    { id: 'projets', label: 'Projets' },
-    { id: 'competences', label: 'Compétences' },
-    { id: 'formation', label: 'Formation' },
-    { id: 'contact', label: 'Contact' },
-  ];
+  protected readonly nav = computed(() => NAV_IDS.map((id) => ({ id, label: this.t().nav[id] })));
 
   /** Entreprise du poste actuel, pour le badge du portrait. */
-  protected readonly currentCompany = PROFILE.experiences.find((exp) => exp.status === 'live')?.company ?? '';
+  protected readonly currentCompany = computed(
+    () => this.data().experiences.find((exp) => exp.status === 'live')?.company ?? '',
+  );
 
-  protected readonly blotter: BlotterRow[] = [
-    ...PROFILE.experiences.map((exp) => ({
-      href: `#${exp.id}`,
-      period: exp.periodShort,
-      title: exp.company,
-      detail: SHORT_ROLES[exp.id] ?? exp.role,
-      status: exp.status,
-      statusLabel: STATUS_LABELS[exp.status],
-    })),
-    ...PROFILE.education
-      .filter((edu) => edu.honor)
-      .map((edu) => ({
-        href: `#${edu.id}`,
-        period: edu.period,
-        title: 'ENICarthage',
-        detail: 'Diplôme d’ingénieur en génie informatique',
-        status: 'honor' as const,
-        statusLabel: edu.honor ?? STATUS_LABELS.honor,
+  protected readonly blotter = computed<BlotterRow[]>(() => {
+    const data = this.data();
+    const status = this.t().status;
+    return [
+      ...data.experiences.map((exp) => ({
+        id: exp.id,
+        period: exp.periodShort,
+        title: exp.company,
+        detail: exp.roleShort,
+        status: exp.status,
+        statusLabel: status[exp.status],
       })),
-  ];
+      ...data.education
+        .filter((edu) => edu.honor)
+        .map((edu) => ({
+          id: edu.id,
+          period: edu.period,
+          title: edu.shortSchool ?? edu.school,
+          detail: edu.shortDegree ?? edu.degree,
+          status: 'honor' as const,
+          statusLabel: edu.honor ?? status.honor,
+        })),
+    ];
+  });
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -115,6 +107,29 @@ export class App {
         headerSpy.disconnect();
       });
     });
+  }
+
+  /**
+   * Lien vers une section de la page affichée. Avec `<base href>`, un lien « #section » seul pointerait
+   * vers la racine du site, donc vers la version française depuis /en/.
+   */
+  protected anchor(id: string): string {
+    return `${this.i18n.pagePath()}#${id}`;
+  }
+
+  /** Adresse de la version dans une langue (ouvrable dans un nouvel onglet). */
+  protected langHref(lang: Lang): string {
+    return lang === 'en' ? 'en/' : './';
+  }
+
+  protected switchLang(event: MouseEvent, lang: Lang): void {
+    // Clic normal : changement sur place ; Ctrl/Cmd/Maj-clic : le lien s'ouvre normalement.
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    this.i18n.set(lang);
+    this.closeMenu();
   }
 
   protected toggleTheme(event: Event): void {

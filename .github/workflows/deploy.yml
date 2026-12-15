@@ -47,6 +47,10 @@ jobs:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: npx ng build --configuration production --base-href "${BASE_PATH}/"
 
+      # Page d'entrée anglaise (/en/) : copie de la page française avec les métadonnées en anglais.
+      - name: Générer la page anglaise
+        run: node scripts/en-page.mjs
+
       # Charge le build dans Chrome (préinstallé sur le runner) : rendu, animations, liens, erreurs.
       # En cas d'échec, rien n'est déployé et le site en ligne reste sur la version précédente.
       - name: Tester le site dans Chrome (test de fumée)

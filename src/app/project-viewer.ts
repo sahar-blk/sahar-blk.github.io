@@ -1,5 +1,6 @@
 import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal, viewChild } from '@angular/core';
 import type { PortfolioProject } from './data/profile';
+import { LanguageService } from './i18n';
 import { IconComponent } from './icon';
 
 /** Distance horizontale (px) au-delà de laquelle un glissement change de capture. */
@@ -16,6 +17,7 @@ const SWIPE_DISTANCE = 50;
   templateUrl: './project-viewer.html',
 })
 export class ProjectViewerComponent {
+  protected readonly t = inject(LanguageService).t;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly injector = inject(Injector);
   private swipeStart: number | null = null;

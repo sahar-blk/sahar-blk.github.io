@@ -393,6 +393,79 @@ a:hover {
   }
 }
 
+/* Sélecteur de langue FR / EN : la pastille glisse vers la langue affichée. */
+.lang-switch {
+  order: 2;
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.lang-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 38px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.lang-switch:has(.lang-option:last-child[aria-current="true"])::before {
+  transform: translateX(38px);
+}
+
+.lang-option {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 30px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  transition: color 0.25s ease;
+}
+
+.lang-option:hover {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lang-option[aria-current="true"] {
+  color: var(--on-accent);
+}
+
+/* Changement de langue : fondu enchaîné entre les deux versions (LanguageService). */
+html.lang-switching::view-transition-old(root) {
+  animation: lang-out 0.2s ease both;
+}
+
+html.lang-switching::view-transition-new(root) {
+  animation: lang-in 0.35s var(--ease-out) both;
+}
+
+@keyframes lang-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lang-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Changement de thème : la nouvelle vue s'ouvre en cercle depuis le bouton (ThemeService). */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -2376,6 +2449,13 @@ html:has(.viewer[open]) {
   }
 }
 
+@media (max-width: 440px) {
+  /* En-tête étroit : l'initiale « SB » suffit, le nom est en grand juste en dessous. */
+  .brand-name {
+    display: none;
+  }
+}
+
 @media (max-width: 520px) {
   .blotter-table th:first-child,
   .blotter-table td.num {
@@ -2438,6 +2518,7 @@ html:has(.viewer[open]) {
 @media print {
   .site-header,
   .skip-link,
+  .lang-switch,
   .scroll-progress,
   .hero-chart,
   .hero-grid-lines,

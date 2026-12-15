@@ -1,7 +1,6 @@
 import { DestroyRef, Directive, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
 import { motionAllowed } from './motion';
 
-const numberFormat = new Intl.NumberFormat('fr-FR');
 const DURATION_MS = 1600;
 
 /**
@@ -15,6 +14,9 @@ const DURATION_MS = 1600;
 export class CountUpDirective {
   readonly target = input<number | undefined>(undefined, { alias: 'appCountUp' });
   readonly text = input.required<string>({ alias: 'countUpText' });
+  /** Langue du format des nombres pendant l'animation (« 415 000 » en français, « 415,000 » en anglais). */
+  readonly locale = input('fr-FR', { alias: 'countUpLocale' });
+  private readonly numberFormat = computed(() => new Intl.NumberFormat(this.locale()));
 
   /** Valeur intermédiaire pendant l'animation ; `null` affiche le texte final. */
   private readonly current = signal<number | null>(motionAllowed() ? 0 : null);
@@ -25,9 +27,10 @@ export class CountUpDirective {
     if (this.target() === undefined || current === null) {
       return finalText;
     }
-    // Partie numérique du texte final (« 80 » dans « 80 %+ », « 860 » dans « 860/990 ») : le reste est conservé.
-    const numeric = finalText.match(/^[\d\s\u00a0\u202f]*\d/)?.[0] ?? '';
-    return numberFormat.format(current).replace(/\s/g, '\u00a0') + finalText.slice(numeric.length);
+    // Partie numérique du texte final (« 80 » dans « 80 %+ », « 415 000 » ou « 415,000 » dans « 415,000+ ») :
+    // le reste est conservé.
+    const numeric = finalText.match(/^[\d\s\u00a0\u202f,]*\d/)?.[0] ?? '';
+    return this.numberFormat().format(current).replace(/\s/g, '\u00a0') + finalText.slice(numeric.length);
   });
 
   constructor() {

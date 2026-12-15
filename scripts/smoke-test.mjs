@@ -98,7 +98,7 @@ const browser = await chromium.launch(
 
 try {
   // ---------- Ordinateur ----------
-  const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const desktop = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1280, height: 800 } });
   const page = await desktop.newPage();
   watch(page, 'bureau');
   await page.goto(BASE, { waitUntil: 'networkidle' });
@@ -287,7 +287,7 @@ try {
   check('Thème mémorisé après rechargement', (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light');
 
   // ---------- En-tête aux largeurs intermédiaires ----------
-  const tabletContext = await browser.newContext({ viewport: { width: 1024, height: 800 } });
+  const tabletContext = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1024, height: 800 } });
   const tablet = await tabletContext.newPage();
   watch(tablet, 'tablette');
   await tablet.goto(BASE, { waitUntil: 'networkidle' });
@@ -310,7 +310,7 @@ try {
   );
 
   // ---------- Mobile ----------
-  const mobileContext = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobileContext = await browser.newContext({ locale: 'fr-FR', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mobile = await mobileContext.newPage();
   watch(mobile, 'mobile');
   await mobile.goto(BASE, { waitUntil: 'networkidle' });
@@ -329,7 +329,7 @@ try {
   check('Pas de débordement horizontal sur mobile', overflow <= 0, `${overflow} px`);
 
   // ---------- « Réduire les animations » ----------
-  const reducedContext = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+  const reducedContext = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
   const reduced = await reducedContext.newPage();
   watch(reduced, 'animations réduites');
   await reduced.goto(BASE, { waitUntil: 'networkidle' });
@@ -341,6 +341,88 @@ try {
     '« Réduire les animations » : contenu affiché sans attendre',
     reducedBlotter.every((row) => row.opacity === '1') && hiddenWhenReduced === 0 && JSON.stringify(statsWhenReduced) === JSON.stringify(EXPECTED_STATS),
     `${reducedBlotter.map((row) => row.opacity).join(' ')} / ${hiddenWhenReduced} masqués / ${statsWhenReduced.join(' | ')}`,
+  );
+
+  // ---------- Version anglaise ----------
+  const englishContext = await browser.newContext({ locale: 'fr-FR', viewport: { width: 1280, height: 800 } });
+  const english = await englishContext.newPage();
+  watch(english, 'anglais');
+  await english.goto(BASE, { waitUntil: 'networkidle' });
+  await wait(english, 600);
+  const readLanguage = (target) =>
+    target.evaluate(() => ({
+      lang: document.documentElement.lang,
+      path: location.pathname,
+      role: document.querySelector('.hero-role')?.textContent?.trim() ?? '',
+      nav: [...document.querySelectorAll('.menu a')].map((link) => link.textContent.trim()).join(', '),
+      title: document.title,
+      cv: document.querySelector('a[download]')?.getAttribute('href') ?? '',
+      badge: document.querySelector('.portrait-badge')?.textContent?.replace(/\s+/g, ' ').trim() ?? '',
+      current: document.querySelector('.lang-option[aria-current="true"]')?.textContent?.trim() ?? '',
+    }));
+  check('Version française par défaut (navigateur en français)', (await readLanguage(english)).lang === 'fr');
+
+  await english.click('.lang-option[hreflang="en"]');
+  await wait(english, 900);
+  const switchedToEnglish = await readLanguage(english);
+  check(
+    'Sélecteur de langue : passage à l’anglais',
+    switchedToEnglish.lang === 'en' && switchedToEnglish.path === `${BASE_PATH}en/` &&
+      switchedToEnglish.role === 'Full Stack Java Engineer' &&
+      switchedToEnglish.nav === 'Experience, Projects, Skills, Education, Contact' &&
+      switchedToEnglish.title.includes('Full Stack Java Engineer') &&
+      switchedToEnglish.cv === 'Sahar_Ben_Abdlemlak_Resume.pdf' &&
+      switchedToEnglish.badge === 'Currently at SmartTrade Technologies' && switchedToEnglish.current === 'EN',
+    JSON.stringify(switchedToEnglish),
+  );
+  const resume = await english.request.get(new URL('Sahar_Ben_Abdlemlak_Resume.pdf', BASE).href);
+  check('CV anglais (PDF) accessible', resume.ok() && (resume.headers()['content-type'] ?? '').includes('pdf'), String(resume.status()));
+
+  await english.evaluate(() => document.querySelector('.stats')?.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await wait(english, 2200);
+  const englishStats = await readStats(english);
+  check('Chiffres clés en anglais', JSON.stringify(englishStats) === JSON.stringify(['Over one year', '80%+', '415,000+']), englishStats.join(' | '));
+
+  await english.click('.blotter-table tbody tr:nth-child(2) .row-link');
+  await wait(english, 900);
+  const englishAnchor = await english.evaluate(() => ({ path: location.pathname, hash: location.hash, lang: document.documentElement.lang }));
+  check(
+    'Liens internes : on reste sur la version anglaise',
+    englishAnchor.path === `${BASE_PATH}en/` && englishAnchor.hash === '#exp-value' && englishAnchor.lang === 'en',
+    JSON.stringify(englishAnchor),
+  );
+
+  await english.goto(BASE, { waitUntil: 'networkidle' });
+  await wait(english, 600);
+  const remembered = await readLanguage(english);
+  check('Langue mémorisée à la visite suivante', remembered.lang === 'en' && remembered.path === `${BASE_PATH}en/`, JSON.stringify(remembered));
+
+  await english.click('.lang-option[hreflang="fr"]');
+  await wait(english, 900);
+  const backToFrench = await readLanguage(english);
+  check(
+    'Sélecteur de langue : retour au français',
+    backToFrench.lang === 'fr' && backToFrench.path === BASE_PATH && backToFrench.role === 'Ingénieure Full Stack Java' &&
+      backToFrench.cv === 'CV_Sahar_Ben_Abdlemlak.pdf' && backToFrench.current === 'FR',
+    JSON.stringify(backToFrench),
+  );
+
+  const englishBrowserContext = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 800 } });
+  const englishBrowser = await englishBrowserContext.newPage();
+  watch(englishBrowser, 'navigateur anglais');
+  await englishBrowser.goto(BASE, { waitUntil: 'networkidle' });
+  await wait(englishBrowser, 600);
+  const detected = await readLanguage(englishBrowser);
+  check('Navigateur en anglais : version anglaise directement', detected.lang === 'en' && detected.path === `${BASE_PATH}en/`, JSON.stringify(detected));
+
+  const englishPage = await (await englishBrowser.request.get(new URL('en/', BASE).href)).text();
+  const englishImage = await englishBrowser.request.get(new URL('images/og-image-en.png', BASE).href);
+  check(
+    'Page /en/ : métadonnées et aperçu de partage en anglais',
+    englishPage.includes('<html lang="en"') && englishPage.includes('<title>Sahar Ben Abdlemlak — Full Stack Java Engineer</title>') &&
+      englishPage.includes('images/og-image-en.png') && englishPage.includes('"jobTitle": "Full Stack Java Engineer"') &&
+      englishImage.ok() && (englishImage.headers()['content-type'] ?? '').includes('png'),
+    String(englishImage.status()),
   );
 
   check('Aucune erreur JavaScript ni ressource manquante', problems.length === 0, problems.join(' ; '));

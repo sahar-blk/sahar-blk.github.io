@@ -13,7 +13,7 @@
         @if (count() > 1) {
           <span class="viewer-count" aria-live="polite">{{ index() + 1 }} / {{ count() }}</span>
         }
-        <button type="button" class="viewer-close" aria-label="Fermer la visionneuse" (click)="close()">
+        <button type="button" class="viewer-close" [attr.aria-label]="t().closeViewer" (click)="close()">
           <app-icon name="close" />
         </button>
       </div>
@@ -25,10 +25,10 @@
           </figure>
         }
         @if (count() > 1) {
-          <button type="button" class="viewer-nav prev" aria-label="Capture précédente" (click)="step(-1)">
+          <button type="button" class="viewer-nav prev" [attr.aria-label]="t().previousShot" (click)="step(-1)">
             <app-icon name="chevronLeft" />
           </button>
-          <button type="button" class="viewer-nav next" aria-label="Capture suivante" (click)="step(1)">
+          <button type="button" class="viewer-nav next" [attr.aria-label]="t().nextShot" (click)="step(1)">
             <app-icon name="chevronRight" />
           </button>
         }

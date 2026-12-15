@@ -3,7 +3,7 @@
     <button
       class="project-shot"
       type="button"
-      [attr.aria-label]="'Agrandir la capture : ' + shot().alt"
+      [attr.aria-label]="t().enlargeShot + shot().alt"
       (click)="zoom.emit(active())"
     >
       @for (image of images(); track image.src; let i = $index) {
@@ -21,17 +21,17 @@
       }
       <span class="zoom-hint" aria-hidden="true">
         <app-icon name="expand" />
-        Agrandir
+        {{ t().enlarge }}
       </span>
     </button>
     @if (images().length > 1) {
-      <div class="shot-switch" role="group" [attr.aria-label]="'Captures d’écran : ' + project().name">
+      <div class="shot-switch" role="group" [attr.aria-label]="t().screenshotsOf + project().name">
         @for (image of images(); track image.src; let i = $index) {
           <button
             type="button"
             [class.active]="i === active()"
             [attr.aria-pressed]="i === active()"
-            [attr.aria-label]="'Capture ' + (i + 1) + ' sur ' + images().length"
+            [attr.aria-label]="t().shotOf(i + 1, images().length)"
             (click)="active.set(i)"
           ></button>
         }
@@ -41,20 +41,20 @@
 } @else {
   <div [class]="'cover cover-' + project().cover" aria-hidden="true">
     @if (project().confidential) {
-      <span class="cover-stamp"><app-icon name="lock" /> Confidentiel</span>
+      <span class="cover-stamp"><app-icon name="lock" /> {{ t().confidential }}</span>
     }
     @switch (project().cover) {
       @case ('lifecycle') {
         <ol class="flow">
-          @for (step of lifecycle; track step; let i = $index) {
+          @for (step of t().lifecycle; track $index; let i = $index) {
             <li><span class="flow-n">{{ i + 1 }}</span>{{ step }}</li>
           }
         </ol>
-        <div class="channels"><span>Canal web</span><span>Canal mobile</span></div>
+        <div class="channels"><span>{{ t().channels[0] }}</span><span>{{ t().channels[1] }}</span></div>
       }
       @case ('kanban') {
         <div class="board">
-          @for (column of board; track column.title) {
+          @for (column of board(); track $index) {
             <div class="board-col">
               <span class="board-title">{{ column.title }}</span>
               @for (card of column.cards; track $index) {
@@ -67,7 +67,7 @@
       @case ('roles') {
         <div class="win">
           <div class="win-tabs">
-            @for (role of roles; track role; let first = $first) {
+            @for (role of t().roles; track $index; let first = $first) {
               <span [class.on]="first">{{ role }}</span>
             }
           </div>
@@ -76,7 +76,7 @@
               <div class="win-row"><span class="prio" [attr.data-p]="priority"></span><i></i><i></i></div>
             }
           </div>
-          <span class="kb">Base de connaissances</span>
+          <span class="kb">{{ t().knowledgeBase }}</span>
         </div>
       }
     }
@@ -97,7 +97,7 @@
       {{ note }}
     </p>
   }
-  <ul class="chips" aria-label="Technologies utilisées">
+  <ul class="chips" [attr.aria-label]="t().technologies">
     @for (tech of project().technologies; track tech) {
       <li>{{ tech }}</li>
     }
@@ -105,7 +105,7 @@
   @if (project().codeUrl; as url) {
     <a class="code-link" [href]="url" target="_blank" rel="noopener">
       <app-icon name="code" />
-      Code source sur GitHub
+      {{ t().sourceCode }}
     </a>
   }
 </div>

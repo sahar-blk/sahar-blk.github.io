@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { PortfolioProject, Screenshot } from './data/profile';
+import { LanguageService } from './i18n';
 import { IconComponent } from './icon';
 
 /** Largeur d'affichage des captures selon la mise en page de la grille (voir styles.css). */
@@ -27,13 +28,16 @@ export class ProjectCardComponent {
   protected readonly shot = computed(() => this.images()[this.active()]);
   protected readonly sizes = computed(() => (this.project().featured ? SIZES_FEATURED : SIZES_DEFAULT));
 
-  protected readonly lifecycle = ['Création', 'Ciblage', 'Diffusion', 'Suivi'];
-  protected readonly board = [
-    { title: 'En attente', cards: ['', ''] },
-    { title: 'En cours', cards: ['drag', ''] },
-    { title: 'Terminé', cards: [''] },
-  ];
-  protected readonly roles = ['Administrateur', 'Technicien', 'Utilisateur'];
+  protected readonly t = inject(LanguageService).t;
+  /** Colonnes du tableau de tickets : intitulés traduits, cartes (dont une en cours de glisser-déposer). */
+  protected readonly board = computed(() => {
+    const [pending, inProgress, done] = this.t().board;
+    return [
+      { title: pending, cards: ['', ''] },
+      { title: inProgress, cards: ['drag', ''] },
+      { title: done, cards: [''] },
+    ];
+  });
   protected readonly priorities = ['haute', 'moyenne', 'basse'];
 
   protected srcset(image: Screenshot): string {

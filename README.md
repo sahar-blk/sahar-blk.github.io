@@ -6,6 +6,9 @@ Le site reprend les codes d'un terminal de trading : thème sombre par défaut (
 parcours présenté comme un blotter, chiffres clés en tuiles, graphique en chandeliers décoratif,
 vert pour le poste actuel et ambre pour les distinctions.
 
+Le site existe en français (à la racine) et en anglais (**https://sahar-blk.github.io/en/**), avec un sélecteur
+FR / EN dans l'en-tête.
+
 Application Angular 22 sans zone.js (zoneless), avec composants standalone, signals et syntaxe de contrôle
 `@for` / `@if`, déployée sur GitHub Pages par GitHub Actions.
 
@@ -22,7 +25,10 @@ Application Angular 22 sans zone.js (zoneless), avec composants standalone, sign
 - Polices IBM Plex Sans, IBM Plex Sans Condensed et IBM Plex Mono, auto-hébergées via `@fontsource`
   (licence SIL Open Font License 1.1).
 - SEO : balises Open Graph / Twitter avec image de partage, données structurées JSON-LD (`Person`).
-- Test de fumée dans la CI : le build est chargé dans Chrome avant chaque déploiement (34 vérifications).
+- Bilingue : changement de langue sur place (fondu enchaîné), choix mémorisé ; l'adresse suit la langue
+  (`/` ou `/en/`) pour qu'un lien partagé ouvre la bonne version. Sans choix mémorisé, la langue du navigateur
+  décide (français par défaut). La page `/en/` a ses propres métadonnées et son aperçu de partage en anglais.
+- Test de fumée dans la CI : le build est chargé dans Chrome avant chaque déploiement (43 vérifications).
 
 ## Lancer le site en local
 
@@ -37,8 +43,10 @@ npm run test:smoke # test de fumée du build dans Chrome (Chrome installé, ou C
 
 ## Mettre le contenu à jour
 
-Tout le texte du site est dans un seul fichier : `src/app/data/profile.ts` (profil, chiffres clés,
-expériences, projets, compétences, formation, langues).
+Le contenu est dans deux fichiers de même structure : `src/app/data/profile.ts` (français) et
+`src/app/data/profile.en.ts` (anglais) : profil, chiffres clés, expériences, projets, compétences, formation,
+langues. Les textes de l'interface (menus, boutons, titres de sections) sont dans `src/app/i18n.ts`.
+Après une modification, mettre à jour les deux langues.
 
 - **Chiffres clés** (`stats`) : `count` anime le nombre jusqu'à sa valeur ; sans `count`, le texte s'affiche tel quel.
 - **Compétences** (`skills`) : un groupe par carte, avec son icône (voir `src/app/icons.ts`) ;
@@ -47,14 +55,15 @@ expériences, projets, compétences, formation, langues).
   ou avec un schéma (`cover`) ; `featured: true` met la carte sur toute la largeur, `confidential: true`
   affiche la mention « Confidentiel ».
 - **Photo** : `public/images/sahar-ben-abdlemlak-640.webp` et `-320.webp` (format 4:5).
-- **CV** : remplacer `public/CV_Sahar_Ben_Abdlemlak.pdf` par le nouveau PDF, sous le même nom.
+- **CV** : remplacer `public/CV_Sahar_Ben_Abdlemlak.pdf` (français) ou `public/Sahar_Ben_Abdlemlak_Resume.pdf`
+  (anglais) par le nouveau PDF, sous le même nom.
 - **Image de partage** (aperçu sur LinkedIn) : après un changement de photo, de titre ou de poste,
-  `npm run og-image` régénère `public/images/og-image.png`.
+  `npm run og-image` régénère `public/images/og-image.png` et `og-image-en.png`.
 
 ## Déployer sur GitHub Pages
 
-Le workflow `.github/workflows/deploy.yml` compile le site, le teste dans Chrome puis le publie à chaque push
-sur `main`. Si le test échoue, rien n'est publié : le site en ligne reste sur la version précédente.
+Le workflow `.github/workflows/deploy.yml` compile le site, génère la page anglaise (`scripts/en-page.mjs`,
+aussi lancé par `npm run build`), le teste dans Chrome puis le publie à chaque push sur `main`. Si le test échoue, rien n'est publié : le site en ligne reste sur la version précédente.
 
 Réglage à faire une seule fois : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
 
@@ -74,15 +83,19 @@ src/
     reveal.directive.ts    apparition au défilement
     count-up.directive.ts  compteurs animés
     motion.ts              préférence « réduire les animations »
-    data/profile.ts        contenu du portfolio
+    data/profile.ts        contenu du portfolio (français)
+    data/profile.en.ts     contenu du portfolio (anglais)
+    i18n.ts                langue du site et textes de l'interface
     theme.service.ts       thème sombre / clair
     icon.ts, icons.ts      icônes SVG
 public/
   CV_Sahar_Ben_Abdlemlak.pdf
+  Sahar_Ben_Abdlemlak_Resume.pdf
   favicon.svg
   images/                  photo (WebP), image de partage Open Graph
   images/projects/         captures d'écran des projets (WebP)
 scripts/
   smoke-test.mjs           test de fumée (Playwright + Chrome)
-  og-image.mjs             génération de l'image de partage
+  og-image.mjs             génération des images de partage (français, anglais)
+  en-page.mjs              page d'entrée anglaise (en/index.html) après le build
 ```

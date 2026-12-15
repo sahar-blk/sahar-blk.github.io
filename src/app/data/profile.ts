@@ -19,6 +19,8 @@ export interface Experience {
   company: string;
   client?: string;
   role: string;
+  /** Intitulé court du poste, pour le blotter du haut de page. */
+  roleShort: string;
   /** Période complète, affichée dans la section Expérience. */
   period: string;
   /** Période compacte, affichée dans le blotter. */
@@ -82,6 +84,9 @@ export interface Education {
   honor?: string;
   school: string;
   period: string;
+  /** Libellés courts pour le blotter (diplôme mis en avant). */
+  shortSchool?: string;
+  shortDegree?: string;
 }
 
 export interface Language {
@@ -134,6 +139,7 @@ export const PROFILE: Profile = {
       id: 'exp-smarttrade',
       company: 'SmartTrade Technologies',
       role: 'Ingénieure Full Stack Java',
+      roleShort: 'Ingénieure Full Stack Java',
       period: 'août 2025 – aujourd’hui',
       periodShort: '08.2025 – auj.',
       location: 'Tunis, Tunisie',
@@ -183,6 +189,7 @@ export const PROFILE: Profile = {
       company: 'Value Digital Services',
       client: 'BIAT, application bancaire MyBIAT Retail',
       role: 'Stage de fin d’études : plateforme d’engagement client',
+      roleShort: 'Stage de fin d’études, plateforme d’engagement client',
       period: 'février 2025 – juillet 2025',
       periodShort: '02.2025 – 07.2025',
       location: 'Tunis, Tunisie',
@@ -215,6 +222,7 @@ export const PROFILE: Profile = {
       id: 'exp-omnilink',
       company: 'OMNILINK',
       role: 'Stage d’été : système de gestion des tickets',
+      roleShort: 'Stage d’été, gestion des tickets',
       period: 'juillet 2024 – août 2024',
       periodShort: '07.2024 – 08.2024',
       location: 'Tunis, Tunisie',
@@ -335,6 +343,8 @@ export const PROFILE: Profile = {
       honor: 'Mention excellente',
       school: 'École Nationale d’Ingénieurs de Carthage (ENICarthage)',
       period: '2022 – 2025',
+      shortSchool: 'ENICarthage',
+      shortDegree: 'Diplôme d’ingénieur en génie informatique',
     },
     {
       id: 'edu-ipeit',

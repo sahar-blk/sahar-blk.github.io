@@ -1,18 +1,42 @@
 <div id="scroll-sentinel" class="scroll-sentinel" aria-hidden="true"></div>
-<a class="skip-link" href="#experience">Aller au contenu</a>
+<a class="skip-link" [href]="anchor('experience')">{{ t().skip }}</a>
 <div class="scroll-progress" aria-hidden="true"></div>
 
 <header class="site-header" [class.menu-open]="menuOpen()" [class.scrolled]="scrolled()">
-  <nav class="nav container" aria-label="Navigation principale">
-    <a class="brand" href="#top" (click)="closeMenu()">
+  <nav class="nav container" [attr.aria-label]="t().navLabel">
+    <a class="brand" [href]="anchor('top')" (click)="closeMenu()">
       <span class="brand-mark" aria-hidden="true">SB</span>
-      <span class="brand-name">{{ data.name }}</span>
+      <span class="brand-name">{{ data().name }}</span>
     </a>
+    <div class="lang-switch" role="group" [attr.aria-label]="t().langLabel">
+      <a
+        class="lang-option"
+        [href]="langHref('fr')"
+        hreflang="fr"
+        lang="fr"
+        title="Français"
+        aria-label="Français"
+        [attr.aria-current]="lang() === 'fr' ? 'true' : null"
+        (click)="switchLang($event, 'fr')"
+        >FR</a
+      >
+      <a
+        class="lang-option"
+        [href]="langHref('en')"
+        hreflang="en"
+        lang="en"
+        title="English"
+        aria-label="English"
+        [attr.aria-current]="lang() === 'en' ? 'true' : null"
+        (click)="switchLang($event, 'en')"
+        >EN</a
+      >
+    </div>
     <button
       class="theme-toggle"
       type="button"
-      [attr.aria-label]="isDark() ? 'Activer le mode clair' : 'Activer le mode sombre'"
-      [attr.title]="isDark() ? 'Mode clair' : 'Mode sombre'"
+      [attr.aria-label]="isDark() ? t().themeToLight : t().themeToDark"
+      [attr.title]="isDark() ? t().themeLight : t().themeDark"
       (click)="toggleTheme($event)"
     >
       @if (isDark()) {
@@ -26,7 +50,7 @@
       type="button"
       aria-controls="menu"
       [attr.aria-expanded]="menuOpen()"
-      [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'"
+      [attr.aria-label]="menuOpen() ? t().menuClose : t().menuOpen"
       (click)="toggleMenu()"
     >
       <span class="bar" aria-hidden="true"></span>
@@ -34,10 +58,10 @@
       <span class="bar" aria-hidden="true"></span>
     </button>
     <ul id="menu" class="menu">
-      @for (item of nav; track item.id) {
+      @for (item of nav(); track item.id) {
         <li>
           <a
-            [href]="'#' + item.id"
+            [href]="anchor(item.id)"
             [class.active]="activeSection() === item.id"
             [attr.aria-current]="activeSection() === item.id ? 'true' : null"
             (click)="closeMenu()"
@@ -56,25 +80,25 @@
       <div class="hero-text">
         <p class="hero-place enter" style="--i: 0">
           <app-icon name="pin" />
-          {{ data.location }}
+          {{ data().location }}
         </p>
-        <h1 id="hero-title" class="enter" style="--i: 1">{{ data.name }}</h1>
-        <p class="hero-role enter" style="--i: 2">{{ data.title }}</p>
-        <p class="hero-summary enter" style="--i: 3">{{ data.summary }}</p>
+        <h1 id="hero-title" class="enter" style="--i: 1">{{ data().name }}</h1>
+        <p class="hero-role enter" style="--i: 2">{{ data().title }}</p>
+        <p class="hero-summary enter" style="--i: 3">{{ data().summary }}</p>
         <div class="actions enter" style="--i: 4">
-          <a class="btn btn-primary" [href]="'mailto:' + data.email">
+          <a class="btn btn-primary" [href]="'mailto:' + data().email">
             <app-icon name="mail" />
-            M’écrire
+            {{ t().emailMe }}
           </a>
-          <a class="btn" [href]="data.cvFile" download>
+          <a class="btn" [href]="data().cvFile" download>
             <app-icon name="download" />
-            Télécharger le CV
+            {{ t().downloadCv }}
           </a>
-          <a class="btn btn-ghost" [href]="data.linkedin" target="_blank" rel="noopener">
+          <a class="btn btn-ghost" [href]="data().linkedin" target="_blank" rel="noopener">
             LinkedIn
             <app-icon name="external" />
           </a>
-          <a class="btn btn-ghost" [href]="data.github" target="_blank" rel="noopener">
+          <a class="btn btn-ghost" [href]="data().github" target="_blank" rel="noopener">
             GitHub
             <app-icon name="external" />
           </a>
@@ -84,18 +108,18 @@
       <figure class="portrait enter" style="--i: 2">
         <div class="portrait-frame">
           <img
-            [src]="data.photo"
-            [attr.srcset]="data.photoSmall + ' 320w, ' + data.photo + ' 640w'"
+            [src]="data().photo"
+            [attr.srcset]="data().photoSmall + ' 320w, ' + data().photo + ' 640w'"
             sizes="(max-width: 900px) 180px, 340px"
             width="640"
             height="800"
             fetchpriority="high"
-            [alt]="'Portrait de ' + data.name"
+            [alt]="t().portraitOf + ' ' + data().name"
           />
         </div>
         <figcaption class="portrait-badge">
           <span class="live-dot" aria-hidden="true"></span>
-          En poste chez {{ currentCompany }}
+          {{ t().currentlyAt }} {{ currentCompany() }}
         </figcaption>
       </figure>
     </div>
@@ -103,24 +127,24 @@
     <div class="container dashboard">
       <div class="blotter panel enter" style="--i: 5" role="region" aria-labelledby="blotter-title">
         <div class="panel-bar">
-          <h2 id="blotter-title" class="panel-title">Parcours</h2>
-          <span class="panel-meta">Cliquer sur une ligne pour le détail</span>
+          <h2 id="blotter-title" class="panel-title">{{ t().career }}</h2>
+          <span class="panel-meta">{{ t().careerHint }}</span>
         </div>
         <table class="blotter-table">
           <thead>
             <tr>
-              <th scope="col">Période</th>
-              <th scope="col">Entreprise</th>
-              <th scope="col" class="col-role">Poste</th>
-              <th scope="col">Statut</th>
+              <th scope="col">{{ t().columns.period }}</th>
+              <th scope="col">{{ t().columns.company }}</th>
+              <th scope="col" class="col-role">{{ t().columns.role }}</th>
+              <th scope="col">{{ t().columns.status }}</th>
             </tr>
           </thead>
           <tbody>
-            @for (row of blotter; track row.href; let i = $index) {
+            @for (row of blotter(); track row.id; let i = $index) {
               <tr [style.--row]="i">
                 <td class="num">{{ row.period }}</td>
                 <td>
-                  <a class="row-link" [href]="row.href">{{ row.title }}</a>
+                  <a class="row-link" [href]="anchor(row.id)">{{ row.title }}</a>
                   <span class="row-detail-inline">{{ row.detail }}</span>
                 </td>
                 <td class="col-role">{{ row.detail }}</td>
@@ -147,10 +171,16 @@
       </div>
 
       <ul class="stats">
-        @for (stat of data.stats; track stat.title; let i = $index) {
+        @for (stat of data().stats; track $index; let i = $index) {
           <li class="stat enter" [style.--i]="6 + i">
             <span class="stat-title">{{ stat.title }}</span>
-            <strong [appCountUp]="stat.count" [countUpText]="stat.value" #counter="countUp">{{ counter.display() }}</strong>
+            <strong
+              [appCountUp]="stat.count"
+              [countUpText]="stat.value"
+              [countUpLocale]="t().numberLocale"
+              #counter="countUp"
+              >{{ counter.display() }}</strong
+            >
             <span class="stat-label">{{ stat.label }}</span>
           </li>
         }
@@ -183,26 +213,25 @@
 
   <section id="experience" class="section" aria-labelledby="experience-title">
     <div class="container">
-      <h2 id="experience-title" class="section-title" appReveal>Expérience</h2>
+      <h2 id="experience-title" class="section-title" appReveal>{{ t().experienceTitle }}</h2>
       <ol class="timeline">
-        @for (exp of data.experiences; track exp.id) {
+        @for (exp of data().experiences; track exp.id) {
           <li class="card exp" [class.live]="exp.status === 'live'" [id]="exp.id" appReveal>
             <div class="exp-head">
               <div>
                 <h3>{{ exp.company }}</h3>
                 @if (exp.client) {
-                  <p class="client">Pour la {{ exp.client }}</p>
+                  <p class="client">{{ t().clientPrefix }} {{ exp.client }}</p>
                 }
               </div>
               <div class="exp-when">
                 <span [class]="'status status-' + exp.status">
                   @if (exp.status === 'live') {
                     <span class="live-dot" aria-hidden="true"></span>
-                    En poste
                   } @else {
                     <app-icon name="check" />
-                    Terminé
                   }
+                  {{ t().status[exp.status] }}
                 </span>
                 <p class="num period">{{ exp.period }}</p>
               </div>
@@ -210,22 +239,22 @@
             <p class="role">{{ exp.role }}</p>
             <p class="context">{{ exp.context }}</p>
             <dl class="highlights">
-              @for (item of exp.highlights; track item.title) {
+              @for (item of exp.highlights; track $index) {
                 <div>
                   <dt>{{ item.title }}</dt>
                   <dd>{{ item.text }}</dd>
                 </div>
               }
             </dl>
-            <ul class="chips" aria-label="Technologies utilisées">
-              @for (tech of exp.technologies; track tech) {
+            <ul class="chips" [attr.aria-label]="t().technologies">
+              @for (tech of exp.technologies; track $index) {
                 <li>{{ tech }}</li>
               }
             </ul>
             @if (exp.codeUrl) {
               <a class="code-link" [href]="exp.codeUrl" target="_blank" rel="noopener">
                 <app-icon name="code" />
-                Code source sur GitHub
+                {{ t().sourceCode }}
               </a>
             }
           </li>
@@ -236,12 +265,10 @@
 
   <section id="projets" class="section alt" aria-labelledby="projets-title">
     <div class="container">
-      <h2 id="projets-title" class="section-title" appReveal>Projets</h2>
-      <p class="section-intro" [appReveal]="80">
-        Les projets de mes expériences, et deux projets dont le code est sur GitHub.
-      </p>
+      <h2 id="projets-title" class="section-title" appReveal>{{ t().projectsTitle }}</h2>
+      <p class="section-intro" [appReveal]="80">{{ t().projectsIntro }}</p>
       <div class="project-grid">
-        @for (project of data.projects; track project.name; let i = $index) {
+        @for (project of data().projects; track $index; let i = $index) {
           <app-project-card
             class="lift"
             [project]="project"
@@ -255,16 +282,16 @@
 
   <section id="competences" class="section" aria-labelledby="competences-title">
     <div class="container">
-      <h2 id="competences-title" class="section-title" appReveal>Compétences techniques</h2>
+      <h2 id="competences-title" class="section-title" appReveal>{{ t().skillsTitle }}</h2>
       <div class="skills-grid">
-        @for (group of data.skills; track group.category; let i = $index; let first = $first) {
+        @for (group of data().skills; track $index; let i = $index; let first = $first) {
           <div class="card skill lift" [class.featured]="first" [appReveal]="first ? 0 : ((i - 1) % 3) * 80">
             <div class="card-head">
               <span class="card-icon"><app-icon [name]="group.icon" /></span>
               <h3>{{ group.category }}</h3>
             </div>
             <ul class="chips">
-              @for (skill of group.items; track skill) {
+              @for (skill of group.items; track $index) {
                 <li>{{ skill }}</li>
               }
             </ul>
@@ -276,9 +303,9 @@
 
   <section id="formation" class="section alt" aria-labelledby="formation-title">
     <div class="container">
-      <h2 id="formation-title" class="section-title" appReveal>Formation et langues</h2>
+      <h2 id="formation-title" class="section-title" appReveal>{{ t().educationTitle }}</h2>
       <div class="edu-grid">
-        @for (edu of data.education; track edu.id; let i = $index) {
+        @for (edu of data().education; track edu.id; let i = $index) {
           <article class="card edu lift" [id]="edu.id" [appReveal]="i * 90">
             <span class="card-icon"><app-icon name="cap" /></span>
             <div>
@@ -297,9 +324,9 @@
         <article class="card edu lift" [appReveal]="180">
           <span class="card-icon"><app-icon name="globe" /></span>
           <div>
-            <h3 class="langs-title">Langues</h3>
+            <h3 class="langs-title">{{ t().languagesTitle }}</h3>
             <ul class="lang-list">
-              @for (language of data.languages; track language.name) {
+              @for (language of data().languages; track $index) {
                 <li>
                   <span class="lang-name">{{ language.name }}</span>
                   <span class="lang-level">
@@ -321,29 +348,29 @@
     <div class="container">
       <div class="contact-card" appReveal>
         <div class="contact-text">
-          <h2 id="contact-title" class="section-title">Contact</h2>
-          <p>Le plus simple est de m’écrire par e-mail. Je suis aussi joignable sur LinkedIn.</p>
+          <h2 id="contact-title" class="section-title">{{ t().contactTitle }}</h2>
+          <p>{{ t().contactText }}</p>
           <p class="contact-place">
             <app-icon name="pin" />
-            {{ data.location }}
+            {{ data().location }}
           </p>
         </div>
         <div class="contact-actions">
-          <a class="btn btn-light" [href]="'mailto:' + data.email">
+          <a class="btn btn-light" [href]="'mailto:' + data().email">
             <app-icon name="mail" />
-            {{ data.email }}
+            {{ data().email }}
           </a>
-          <a class="btn btn-outline-light" [href]="data.linkedin" target="_blank" rel="noopener">
+          <a class="btn btn-outline-light" [href]="data().linkedin" target="_blank" rel="noopener">
             LinkedIn
             <app-icon name="external" />
           </a>
-          <a class="btn btn-outline-light" [href]="data.github" target="_blank" rel="noopener">
+          <a class="btn btn-outline-light" [href]="data().github" target="_blank" rel="noopener">
             GitHub
             <app-icon name="external" />
           </a>
-          <a class="btn btn-outline-light" [href]="data.cvFile" download>
+          <a class="btn btn-outline-light" [href]="data().cvFile" download>
             <app-icon name="download" />
-            Télécharger le CV (PDF)
+            {{ t().downloadCvPdf }}
           </a>
         </div>
       </div>
@@ -353,9 +380,9 @@
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <span>&copy; {{ year }} {{ data.name }}</span>
-    <a class="to-top" href="#top">
-      Haut de page
+    <span>&copy; {{ year }} {{ data().name }}</span>
+    <a class="to-top" [href]="anchor('top')">
+      {{ t().backToTop }}
       <app-icon name="arrowUp" />
     </a>
   </div>
